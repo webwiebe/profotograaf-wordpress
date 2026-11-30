@@ -27,6 +27,22 @@ class Connection {
 	private const LOCK_TTL = 60;
 
 	/**
+	 * Seals the tokens in the stored option.
+	 *
+	 * @var Token_Vault
+	 */
+	private Token_Vault $vault;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Token_Vault|null $vault Seals the stored tokens; defaults to one keyed from the wp-config salts.
+	 */
+	public function __construct( ?Token_Vault $vault = null ) {
+		$this->vault = $vault ?? Token_Vault::from_salts();
+	}
+
+	/**
 	 * Whether a token pair is stored.
 	 */
 	public function is_connected(): bool {
@@ -356,6 +372,7 @@ class Connection {
 		foreach ( array( 'access_token', 'refresh_token', 'device_id', 'last_error' ) as $key ) {
 			$data[ $key ] = isset( $stored[ $key ] ) ? (string) $stored[ $key ] : '';
 		}
+		$data = $this->opened( $data );
 		$data['embed_denied'] = ! empty( $stored['embed_denied'] );
 		$data['write_denied'] = ! empty( $stored['write_denied'] );
 		$data['leads_denied'] = ! empty( $stored['leads_denied'] );
@@ -364,6 +381,28 @@ class Connection {
 		}
 		foreach ( array( 'expires_at', 'connected_at', 'scope_revision' ) as $key ) {
 			$data[ $key ] = isset( $stored[ $key ] ) ? (int) $stored[ $key ] : 0;
+		}
+		return $data;
+	}
+
+	/**
+	 * Replaces sealed tokens with their plain text. Tokens that cannot be
+	 * opened (the wp-config salts changed) read as absent and the connection
+	 * reads as ended, so the settings page asks for a new pairing.
+	 *
+	 * @param array<string,mixed> $data Data with the tokens as stored.
+	 * @return array<string,mixed>
+	 */
+	private function opened( array $data ): array {
+		foreach ( array( 'access_token', 'refresh_token' ) as $key ) {
+			$plain = $this->vault->open( (string) $data[ $key ] );
+			if ( null === $plain ) {
+				$data['access_token']  = '';
+				$data['refresh_token'] = '';
+				$data['last_error']    = '' !== $data['last_error'] ? $data['last_error'] : __( 'The saved connection could not be read because the site keys in wp-config.php changed. Connect again.', 'profotograaf' );
+				return $data;
+			}
+			$data[ $key ] = $plain;
 		}
 		return $data;
 	}
@@ -396,7 +435,53 @@ class Connection {
 	 * @param array<string,mixed> $data Connection data.
 	 */
 	private function write( array $data ): void {
-		update_option( self::OPTION, $data, false );
+		update_option( self::OPTION, $this->sealed( $data ), false );
+	}
+
+	/**
+	 * The data with both tokens sealed, as it is stored.
+	 *
+	 * @param array<string,mixed> $data Connection data.
+	 * @return array<string,mixed>
+	 */
+	private function sealed( array $data ): array {
+		foreach ( array( 'access_token', 'refresh_token' ) as $key ) {
+			$data[ $key ] = $this->vault->seal( (string) ( $data[ $key ] ?? '' ) );
+		}
+		return $data;
+	}
+
+	/**
+	 * Seals tokens that an earlier plugin version stored as plain text.
+	 *
+	 * Runs on upgrade. A connection that is already sealed, has no tokens or
+	 * sits on a site without usable salts is left alone.
+	 */
+	public function seal_stored_tokens(): void {
+		$raw = $this->vault->enabled() ? $this->raw_option( self::OPTION ) : null;
+		if ( null === $raw ) {
+			return;
+		}
+		$stored = maybe_unserialize( $raw );
+		if ( ! is_array( $stored ) || ! $this->holds_plain_token( $stored ) ) {
+			return;
+		}
+		// One try: a request that changed the row meanwhile wrote it sealed.
+		$this->swap_option( self::OPTION, $raw, $this->sealed( $this->normalise( $stored ) ) );
+	}
+
+	/**
+	 * Whether a stored connection still holds a token as plain text.
+	 *
+	 * @param array<string,mixed> $stored The stored option value.
+	 */
+	private function holds_plain_token( array $stored ): bool {
+		foreach ( array( 'access_token', 'refresh_token' ) as $key ) {
+			if ( ! empty( $stored[ $key ] ) && ! Token_Vault::is_sealed( (string) $stored[ $key ] ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**
@@ -414,7 +499,7 @@ class Connection {
 				break;
 			}
 			$data = $change( $this->normalise( maybe_unserialize( $raw ) ) );
-			if ( null === $data || $this->swap_option( self::OPTION, $raw, $data ) ) {
+			if ( null === $data || $this->swap_option( self::OPTION, $raw, $this->sealed( $data ) ) ) {
 				return;
 			}
 		}
