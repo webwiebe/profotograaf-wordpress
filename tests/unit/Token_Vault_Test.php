@@ -42,16 +42,16 @@ class Token_Vault_Test extends Wp_Test_Case {
 
 		$this->assertNull( ( new Token_Vault( self::KEY_B ) )->open( $sealed ) );
 		$this->assertNull( ( new Token_Vault( self::KEY_A ) )->open( 'enc1:not-base64!' ) );
-		$this->assertNull( ( new Token_Vault( self::KEY_A ) )->open( 'enc1:' . base64_encode( 'short' ) ) );
+		$this->assertNull( ( new Token_Vault( self::KEY_A ) )->open( 'enc1:' . base64_encode( 'short' ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- builds a stored value by hand.
 	}
 
 	public function test_a_tampered_token_does_not_open(): void {
-		$vault  = new Token_Vault( self::KEY_A );
-		$sealed = $vault->seal( 'access-secret' );
-		$raw    = base64_decode( substr( $sealed, 5 ), true );
+		$vault                     = new Token_Vault( self::KEY_A );
+		$sealed                    = $vault->seal( 'access-secret' );
+		$raw                       = base64_decode( substr( $sealed, 5 ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- builds a stored value by hand.
 		$raw[ strlen( $raw ) - 1 ] = $raw[ strlen( $raw ) - 1 ] ^ "\x01";
 
-		$this->assertNull( $vault->open( 'enc1:' . base64_encode( $raw ) ) );
+		$this->assertNull( $vault->open( 'enc1:' . base64_encode( $raw ) ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode, WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- builds a stored value by hand.
 	}
 
 	public function test_a_site_without_usable_salts_stores_tokens_as_before(): void {

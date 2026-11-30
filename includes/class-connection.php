@@ -372,7 +372,7 @@ class Connection {
 		foreach ( array( 'access_token', 'refresh_token', 'device_id', 'last_error' ) as $key ) {
 			$data[ $key ] = isset( $stored[ $key ] ) ? (string) $stored[ $key ] : '';
 		}
-		$data = $this->opened( $data );
+		$data                 = $this->opened( $data );
 		$data['embed_denied'] = ! empty( $stored['embed_denied'] );
 		$data['write_denied'] = ! empty( $stored['write_denied'] );
 		$data['leads_denied'] = ! empty( $stored['leads_denied'] );
@@ -390,8 +390,8 @@ class Connection {
 	 * opened (the wp-config salts changed) read as absent and the connection
 	 * reads as ended, so the settings page asks for a new pairing.
 	 *
-	 * @param array<string,mixed> $data Data with the tokens as stored.
-	 * @return array<string,mixed>
+	 * @param array{access_token:string,refresh_token:string,expires_at:int,device_id:string,connected_at:int,last_error:string,scope_revision:int,embed_denied:bool,write_denied:bool,leads_denied:bool,scopes:list<string>|null} $data Data with the tokens as stored.
+	 * @return array{access_token:string,refresh_token:string,expires_at:int,device_id:string,connected_at:int,last_error:string,scope_revision:int,embed_denied:bool,write_denied:bool,leads_denied:bool,scopes:list<string>|null}
 	 */
 	private function opened( array $data ): array {
 		foreach ( array( 'access_token', 'refresh_token' ) as $key ) {
