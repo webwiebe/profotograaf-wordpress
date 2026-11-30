@@ -18,6 +18,7 @@ defined( 'ABSPATH' ) || exit;
 class Connection {
 
 	use Connection_Refresh_Lock;
+	use Connection_Token_Seal;
 
 	public const OPTION         = 'profotograaf_connection';
 	public const PAIRING_OPTION = 'profotograaf_pairing';
@@ -25,6 +26,22 @@ class Connection {
 	public const LOCK_OPTION    = 'profotograaf_refresh_lock';
 
 	private const LOCK_TTL = 60;
+
+	/**
+	 * Seals the tokens in the stored option.
+	 *
+	 * @var Token_Vault
+	 */
+	private Token_Vault $vault;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param Token_Vault|null $vault Seals the stored tokens; defaults to one keyed from the wp-config salts.
+	 */
+	public function __construct( ?Token_Vault $vault = null ) {
+		$this->vault = $vault ?? Token_Vault::from_salts();
+	}
 
 	/**
 	 * Whether a token pair is stored.
@@ -356,6 +373,7 @@ class Connection {
 		foreach ( array( 'access_token', 'refresh_token', 'device_id', 'last_error' ) as $key ) {
 			$data[ $key ] = isset( $stored[ $key ] ) ? (string) $stored[ $key ] : '';
 		}
+		$data                 = $this->opened( $data );
 		$data['embed_denied'] = ! empty( $stored['embed_denied'] );
 		$data['write_denied'] = ! empty( $stored['write_denied'] );
 		$data['leads_denied'] = ! empty( $stored['leads_denied'] );
@@ -396,7 +414,7 @@ class Connection {
 	 * @param array<string,mixed> $data Connection data.
 	 */
 	private function write( array $data ): void {
-		update_option( self::OPTION, $data, false );
+		update_option( self::OPTION, $this->sealed( $data ), false );
 	}
 
 	/**
@@ -414,7 +432,7 @@ class Connection {
 				break;
 			}
 			$data = $change( $this->normalise( maybe_unserialize( $raw ) ) );
-			if ( null === $data || $this->swap_option( self::OPTION, $raw, $data ) ) {
+			if ( null === $data || $this->swap_option( self::OPTION, $raw, $this->sealed( $data ) ) ) {
 				return;
 			}
 		}
