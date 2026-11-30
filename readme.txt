@@ -4,7 +4,7 @@ Tags: photography, gallery, client gallery, portfolio, elementor
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.10
+Stable tag: 0.2.11
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,11 @@ Yes. Every site in the network connects to Profotograaf on its own, because each
 
 == Changelog ==
 
+= 0.2.11 =
+* Security: the connection tokens are encrypted in the options table with a key derived from the security keys in wp-config.php. Tokens stored by an earlier version are encrypted when an administrator opens an admin screen after the update, or at the next token refresh. If those keys change, the plugin asks you to connect again.
+* Security: the pairing flow follows an approval link only when it points to the Profotograaf platform host. Any other link falls back to the platform's own approval page.
+* Security: the gallery list, photos and preview routes of the block editor check that the user can edit the post being edited, and switching a gallery on for embedding also needs the Editor role or higher. Contributors no longer see the connected account's galleries.
+
 = 0.2.10 =
 * Add: three block patterns, Wedding story, Services with gallery and Testimonials with photos, and a Photography pattern category next to Profotograaf.
 * Add: a core-only version of each pattern, built from core blocks and a link to the gallery block plugin, for the WordPress.org pattern directory. A test renders the patterns on the Twenty Twenty-Five theme.
@@ -389,6 +394,9 @@ Yes. Every site in the network connects to Profotograaf on its own, because each
 * Connect adds this site to the sites allowed to embed your pages, Disconnect removes the site from your account's devices, and the gallery script ships with the plugin.
 
 == Upgrade Notice ==
+
+= 0.2.11 =
+Security update: encrypted connection tokens, a host check on the approval link and permission checks on the gallery routes of the block editor.
 
 = 0.2.10 =
 Three new block patterns and a Photography pattern category.
