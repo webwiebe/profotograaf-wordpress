@@ -4636,3 +4636,7 @@ msgstr "Anna y Tom, un día de junio"
 #: patterns/wedding-story.php:18
 msgid "Tell the story of the day in a few lines. Choose the wedding gallery in the block settings."
 msgstr "Cuenta la historia del día en unas pocas líneas. Elige la galería de la boda en los ajustes del bloque."
+
+#: includes/trait-connection-token-seal.php:33
+msgid "The saved connection could not be read because the site keys in wp-config.php changed. Connect again."
+msgstr "No se pudo leer la conexión guardada porque cambiaron las claves del sitio en wp-config.php. Vuelve a conectar."
