@@ -49,3 +49,18 @@ Divi is a paid theme, so no E2E spec runs it. The Divi module is covered by unit
 - The Elementor add-ons directory listing is a submission by the owner.
 - Divi 5 and the Divi visual builder UI. The preview is the server render of `render()`.
 - The editor canvas check is limited to the server render. The spec does not drive the Elementor editor UI.
+
+## Proof contract
+
+- [ ] Without Elementor nothing of the module is loaded. Evidence: `tests/unit/Elementor_Test.php::test_without_elementor_nothing_of_it_is_loaded`.
+- [ ] The Elementor widget hook waits for `elementor/loaded` and the widget registers. Evidence: `tests/unit/Elementor_Test.php::test_the_widget_hook_waits_for_elementor_to_load` and `tests/unit/Elementor_Test.php::test_it_registers_the_gallery_widget`.
+- [ ] The widget has the documented name and keywords, and its controls match the block. Evidence: `tests/unit/Elementor_Test.php::test_the_widget_is_named_and_found_by_gallery_searches` and `tests/unit/Elementor_Test.php::test_the_controls_match_the_block`.
+- [ ] Without Divi nothing of the module is loaded. Evidence: `tests/unit/Divi_Test.php::test_without_divi_nothing_of_it_is_loaded`.
+- [ ] The Divi module is created when Divi is ready, or at once when it was ready first. Evidence: `tests/unit/Divi_Test.php::test_the_module_is_created_when_divi_is_ready` and `tests/unit/Divi_Test.php::test_the_module_is_created_at_once_when_divi_was_ready_first`.
+- [ ] The Divi fields match the block and the Elementor widget. Evidence: `tests/unit/Divi_Test.php::test_the_fields_match_the_block_and_the_elementor_widget`.
+- [ ] Divi 5 legacy mode props render the same as Divi 4 props. Evidence: `tests/unit/Divi_Test.php::test_legacy_mode_props_with_foreign_keys_render_the_same`.
+- [ ] Stored values are cleaned to the block's attribute names, and values outside the choices fall back to the site default. Evidence: `tests/unit/Builder_Gallery_Test.php::test_attributes_use_the_block_attribute_names` and `tests/unit/Builder_Gallery_Test.php::test_values_outside_the_choices_fall_back_to_the_site_default`.
+- [ ] Both builders render through the gallery block and hand it the stored title and link. Evidence: `tests/unit/Builder_Gallery_Test.php::test_render_goes_through_the_gallery_block` and `tests/unit/Builder_Gallery_Test.php::test_render_hands_the_stored_title_and_link_to_the_block`.
+- [ ] The gallery picker lists galleries from the stored list and says so when there are none. Evidence: `tests/unit/Builder_Gallery_Test.php::test_choices_list_the_galleries_by_title` and `tests/unit/Elementor_Test.php::test_the_picker_says_when_there_are_no_galleries`.
+- [ ] A visitor gets the gallery block markup with the chosen options from an Elementor page. Evidence: `tests/e2e/elementor.spec.js` (`a visitor gets the gallery block markup with the chosen options`).
+- [ ] The Divi visual builder and a native Divi 5 module have no automated test. Evidence: none yet (manual: add the module on a Divi 5 site and compare the preview with the front end).

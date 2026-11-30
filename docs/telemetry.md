@@ -135,13 +135,13 @@ One `daily_usage` event per day. The install id is the session id. Counters stay
     "type": "lead_delivery_timeout",
     "message": "lead_delivery_timeout",
     "stacktrace": [
-      { "function": "unknown", "filename": "includes/leads/class-lead-sender.php", "lineno": 87 }
+      { "function": "unknown", "filename": "includes/leads/class-delivery.php", "lineno": 87 }
     ]
   },
   "attributes": {
     "install_id": "550e8400-e29b-41d4-a716-446655440000",
     "http_status": 0,
-    "error_location": "includes/leads/class-lead-sender.php:87",
+    "error_location": "includes/leads/class-delivery.php:87",
     "plugin_version": "0.2.0",
     "release": "profotograaf-wordpress@0.2.0",
     "wordpress_version": "6.9",
@@ -183,7 +183,7 @@ The telemetry destination (server) retains:
 - **Usage telemetry**: 13 months
 - **Error events**: 13 months
 
-Older data is deleted automatically. The plugin has no way to delete telemetry that was already sent (see "Does not delete already-sent telemetry" below). Whether the platform should offer a deletion request is open in #313.
+Older data is deleted automatically. The plugin has no way to delete telemetry that was already sent (see "Revoke and Data Deletion" below). Whether the platform should offer a deletion request is open in #313.
 
 The plugin itself keeps in `wp_options`:
 
@@ -294,3 +294,18 @@ The default destinations are https://bb.profotograaf.nl (BugBarn, errors, handed
 | **Identifier** | Random install UUID, rotated on disconnect |
 | **Rate limiting** | One error per fingerprint per 24 hours, at most 10 new fingerprints per hour |
 | **Respects** | Do Not Track, Global Privacy Control, WordPress preferences |
+
+## Proof contract
+
+- [ ] Telemetry is off by default, and nothing is queued or sent before the owner opts in, and a host can force telemetry off with `profotograaf_telemetry_enabled` and cannot force it on. Evidence: `tests/unit/Telemetry_Test.php::test_telemetry_is_off_by_default_and_the_entry_links_the_design_doc`, `tests/unit/Telemetry_Test.php::test_nothing_is_queued_or_sent_before_the_owner_opts_in` and `tests/unit/Telemetry_Sender_Test.php::test_nothing_is_posted_without_consent` and `tests/unit/Telemetry_Test.php::test_a_host_can_force_telemetry_off` and `tests/unit/Telemetry_Test.php::test_a_host_cannot_force_telemetry_on`.
+- [ ] The consent prompt shows only on a connected site, with both buttons and the link to this document, and "Not now" hides it for a week. Evidence: `tests/unit/Telemetry_Test.php::test_a_connected_site_sees_the_prompt_with_both_buttons_and_the_doc_link`, `tests/unit/Telemetry_Test.php::test_no_prompt_on_a_site_that_has_not_connected` and `tests/unit/Telemetry_Test.php::test_not_now_hides_the_prompt_for_a_week_and_leaves_telemetry_off`.
+- [ ] Opting in through the prompt turns telemetry on and removes the prompt, and opting out on the settings screen clears the queued batches. Evidence: `tests/e2e/telemetry.spec.js` (`opting in through the prompt turns telemetry on and removes the prompt`, `opting out on the settings screen clears the queued batches`).
+- [ ] The usage payload holds only the allow-listed fields. Evidence: `tests/unit/Telemetry_Sender_Test.php::test_the_payload_contains_only_allow_listed_fields`.
+- [ ] The daily run posts one `daily_usage` event to FunnelBarn, and each error becomes one BugBarn event. Evidence: `tests/unit/Telemetry_Sender_Test.php::test_the_daily_run_posts_a_funnelbarn_usage_event` and `tests/unit/Telemetry_Sender_Test.php::test_each_error_is_one_bugbarn_event_and_needs_consent`.
+- [ ] Destinations and keys come from the platform status call, the plugin holds no key, and without a block nothing of that kind is sent. Evidence: `tests/unit/Telemetry_Sender_Test.php::test_the_plugin_holds_no_usage_key_or_default_usage_endpoint`, `tests/unit/Telemetry_Sender_Test.php::test_without_an_error_reporting_block_no_error_is_sent` and `tests/unit/Telemetry_Sender_Test.php::test_without_a_usage_reporting_block_no_usage_event_is_sent`.
+- [ ] The two endpoint filters replace the base URLs, and an empty one turns that destination off. Evidence: `tests/unit/Telemetry_Sender_Test.php::test_the_endpoints_come_from_filters` and `tests/unit/Telemetry_Sender_Test.php::test_an_empty_or_invalid_endpoint_sends_nothing`.
+- [ ] A fingerprint is reported once per 24 hours, at most 10 new ones per hour, and events per batch are capped to the newest. Evidence: `tests/unit/Error_Reporter_Test.php::test_a_repeated_fingerprint_is_sent_once_per_day`, `tests/unit/Error_Reporter_Test.php::test_new_fingerprints_are_capped_per_hour` and `tests/unit/Error_Reporter_Test.php::test_events_per_batch_are_capped_to_the_newest`.
+- [ ] No token, email address or URL reaches the queue. Evidence: `tests/unit/Error_Reporter_Test.php::test_no_token_email_or_url_reaches_the_queue` and `tests/unit/Scrubber_Test.php::test_emails_become_email`.
+- [ ] A failed batch retries with backoff and is dropped after 3 attempts, and a 429 or 503 pauses sending without losing the queue, and requests with Do Not Track or Global Privacy Control keep the queue unsent. Evidence: `tests/unit/Telemetry_Sender_Test.php::test_a_failed_batch_stays_queued_and_retries_with_backoff_then_is_dropped` and `tests/unit/Telemetry_Sender_Test.php::test_a_429_pauses_sending_until_retry_after_and_keeps_the_queue` and `tests/unit/Telemetry_Sender_Test.php::test_do_not_track_and_global_privacy_control_keep_the_queue_unsent`.
+- [ ] Revoking consent clears the queue, and disconnecting rotates the install id and clears what waits. Evidence: `tests/unit/Telemetry_Test.php::test_revoking_clears_the_queue` and `tests/unit/Telemetry_Sender_Test.php::test_a_disconnect_rotates_the_install_id_and_clears_what_waits`.
+- [ ] Uninstalling removes the telemetry options with the other `profotograaf_` options. Evidence: none yet for the telemetry options by name (manual: set `profotograaf_install_id` and `profotograaf_telemetry_queued_errors`, uninstall, and check `wp_options`); `tests/unit/Uninstall_Test.php::test_uninstall_removes_the_data_of_every_subsite_including_beyond_the_first_hundred` covers the shared prefix removal.

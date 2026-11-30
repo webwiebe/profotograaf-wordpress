@@ -24,7 +24,7 @@ to and which E2E case covers it.
    has drawn the gallery, and is released after 8 seconds when nothing is
    drawn. A gallery the server drew already holds its own height and reserves
    no space (`includes/class-gallery-renderer.php`).
-3. **embed.js.** `build/embed/embed.js` in the plugin, from the `@profotograaf/embed` package (source:
+3. **embed.js.** `build/embed/embed.js` in the plugin (build output, made by `make build`), from the `@profotograaf/embed` package (source:
    `packages/embed` in wiebe-xyz/professionals, vendored for the E2E
    run in `tests/e2e/fixtures/embed.js`) fetches
    `/api/v1/embed/galleries/{id}`, reads the `data-*` attributes and draws the
@@ -37,7 +37,7 @@ here" and falls through. When nothing sets it, no `data-*` attribute is written
 and embed.js uses its own default.
 
 The value `auto` (the "Profotograaf default" choice in the block editor, allowed
-for `layout` in `block.json`) stops the chain at that point. The setting below it
+for `layout` in `blocks/gallery/block.json`) stops the chain at that point. The setting below it
 is skipped and the option renders as if nothing were set: the gallery's own
 layout and order, all photos and automatic columns. A saved block can hold it, so
 it stays valid. For duotone the same stop is the value `none`.
@@ -96,7 +96,7 @@ does not send it.
 | `imageText` / `image_text` | list of `{id, caption, alt}` | none | `data-image-text` JSON | none | the caption replaces the whole caption line (title and caption) of that photo and the alt replaces its alt text; read from professionals#2459 on, so the fixture of an older commit ignores it |
 | site duotone / `duotone` | two hex colours | none | `data-duotone` | none | SVG filter `#pf-duo` on every tile image |
 | block duotone (`style.color.duotone`) | preset or two colours | none | `data-duotone`: the plugin resolves a preset through `wp_get_global_settings( array( 'color', 'duotone' ) )`; WordPress still writes its own filter rule for `.wp-block-profotograaf-gallery img`, which finds no photo in the light DOM | none | SVG filter `#pf-duo` on every tile image. A preset that is missing or not two hex colours leaves the site duotone in place; `unset` turns duotone off |
-| `align` | `wide`, `full` | `wide` for a new block (`block.json` default; a saved block without the attribute renders wide too). Shortcode: content width of the theme | `alignwide` / `alignfull` class | box width only | draws into whatever width the host has |
+| `align` | `wide`, `full` | `wide` for a new block (`blocks/gallery/block.json` default; a saved block without the attribute renders wide too). Shortcode: content width of the theme | `alignwide` / `alignfull` class | box width only | draws into whatever width the host has |
 | color, typography, border, spacing | block supports | theme | inline style on the host `div` | none | `:host{all:initial}` resets inherited text styles; only the host box (background, border, padding, margin) shows |
 | `gapRow` / `gap_row`, `gapColumn` / `gap_column` | 0 to 96 px; empty | `gap` | `data-gap-row`, `data-gap-column`; not written for a slideshow | ignored | row and column gap; each falls back to `data-gap`, then 8 |
 | `radius` / `radius` | `none`, `subtle`, `rounded`, `full` | 4px | `data-radius`: `0`, `4`, `12` or `full` | none | `--radius` on tiles; `full` draws a circle on square crops only (a grid without `ratio`, or `1-1`). The editor offers Circle only for those |
@@ -106,7 +106,7 @@ does not send it.
 
 ## Defaults for a new block
 
-- **Alignment.** `block.json` sets `align` to `wide`, so the editor adds
+- **Alignment.** `blocks/gallery/block.json` sets `align` to `wide`, so the editor adds
   `alignwide` and the server render writes the same class on the host `div`.
   A theme without wide support (no `align-wide`, or a block theme with no
   `wideSize`) gives `alignwide` no rule, and the gallery keeps the content
@@ -148,28 +148,28 @@ are the pairs and triples where one option changes what another does.
 
 | Combination | Why it matters | Covered by |
 |---|---|---|
-| layout x lightbox | grid and masonry tiles open the lightbox; the slideshow stage opens it too; with the lightbox off the slideshow tile is inert | `gallery-display.spec.js` (grid, slideshow), `sample-pages.spec.js` |
-| lightbox x linkTo x linkNewTab | `linkTo` only applies with the lightbox off | `sample-pages.spec.js` (`combo-link-page`), `embed-options.spec.js` |
-| layout x platform layout | a block on the platform default draws a parallax gallery as a slideshow; a block that picks the grid keeps the grid | `gallery-display.spec.js` (mock gallery `g-e2e-parallax`), `Gallery_Layout_Test.php`, `layout-map.test.ts` |
-| layout x server render | grid, masonry and slideshow are drawn on the server; a slideshow shows slide 1 with its arrows and dots (a counter above 12 photos), embed.js fetches the gallery once and swaps in the interactive slideshow. A random order is drawn from a seed (one order per rendered page, so a cached page keeps it) and embed.js draws a fresh shuffle after it adopts the page. `data-ratio="original"` and an empty gallery stay with the client | `Declarative_Renderer_Test.php`, golden fixtures `slideshow*` |
-| layout x perPage x loadMore | slideshow ignores both; grid and masonry show one page with or without the button | `gallery-display.spec.js`, `embed-layout.spec.js`, `sample-pages.spec.js` (`combo-load-more`, `combo-first-page`) |
-| loadMore x Reserved_Space | the box must grow with Show more and never clip | `embed-layout.spec.js`, `embed-cls.spec.js` |
-| layout x ratio | grid crops to the ratio (square without one), masonry ignores the ratio and keeps each photo's shape (the plugin sends none; the editor hides the control and says so), slideshow letterboxes inside 3:2 | `embed-options.spec.js` (masonry with a block ratio and with a site-wide 1:1), `sample-pages.spec.js` (`grid-landscape`, `grid-portrait`, `slideshow-portrait`) |
-| ratio `original` x grid | embed.js draws a grid square whatever the ratio, so the editor does not offer Original for a grid. A block that already holds it keeps rendering | `sample-pages.spec.js` (`grid-landscape`) |
-| columns x breakpoints | columns alone step down: tablet min(columns, 3), phone min(columns, 2) for a grid and 1 for masonry; an explicit tablet or phone value wins | `gallery-display.spec.js` (5 columns at 1440, 800 and 390px), `embed-options.spec.js`, `sample-pages.spec.js` (`combo-wide` at 390px) |
-| columns x photo count | a gallery with fewer photos than columns leaves empty cells | `sample-pages.spec.js` (`grid-few`, `masonry-few`) |
-| align x layout | wide and full change the width the columns divide; full width has no side gutter | `sample-pages.spec.js` (`combo-wide`, `combo-full`) |
-| duotone (site) x duotone (block) | the block value replaces the site value in `data-duotone`; without a block value the site value stays | `Gallery_Renderer_Test.php`, `gallery-display.spec.js`, `sample-pages.spec.js` (`combo-duotone`) |
-| gap 0 x radius | a gap of 0 squares the corners | `embed-options.spec.js`, `sample-pages.spec.js` (`combo-flush`) |
-| captions x ratio x width | overlay captions sit on cropped tiles; on a phone embed.js puts them below the tile so they do not cover it (professionals#2360); captions below add height masonry must balance | `sample-pages.spec.js` (`combo-captions` at 1280 and 390px) |
-| empty or failed x layout | the reserved box shows as a blank area until it is released | `embed-empty.spec.js`, `gallery-display.spec.js` (failed platform call), `sample-pages.spec.js` (`slideshow-empty`, `combo-empty`) |
+| layout x lightbox | grid and masonry tiles open the lightbox; the slideshow stage opens it too; with the lightbox off the slideshow tile is inert | `tests/e2e/gallery-display.spec.js` (grid, slideshow), `tests/e2e/sample-pages.spec.js` |
+| lightbox x linkTo x linkNewTab | `linkTo` only applies with the lightbox off | `tests/e2e/sample-pages.spec.js` (`combo-link-page`), `tests/e2e/embed-options.spec.js` |
+| layout x platform layout | a block on the platform default draws a parallax gallery as a slideshow; a block that picks the grid keeps the grid | `tests/e2e/gallery-display.spec.js` (mock gallery `g-e2e-parallax`), `tests/unit/Gallery_Layout_Test.php`, `blocks/gallery/layout-map.test.ts` |
+| layout x server render | grid, masonry and slideshow are drawn on the server; a slideshow shows slide 1 with its arrows and dots (a counter above 12 photos), embed.js fetches the gallery once and swaps in the interactive slideshow. A random order is drawn from a seed (one order per rendered page, so a cached page keeps it) and embed.js draws a fresh shuffle after it adopts the page. `data-ratio="original"` and an empty gallery stay with the client | `tests/unit/Declarative_Renderer_Test.php`, golden fixtures `tests/fixtures/embed/slideshow*` |
+| layout x perPage x loadMore | slideshow ignores both; grid and masonry show one page with or without the button | `tests/e2e/gallery-display.spec.js`, `tests/e2e/embed-layout.spec.js`, `tests/e2e/sample-pages.spec.js` (`combo-load-more`, `combo-first-page`) |
+| loadMore x Reserved_Space | the box must grow with Show more and never clip | `tests/e2e/embed-layout.spec.js`, `tests/e2e/embed-cls.spec.js` |
+| layout x ratio | grid crops to the ratio (square without one), masonry ignores the ratio and keeps each photo's shape (the plugin sends none; the editor hides the control and says so), slideshow letterboxes inside 3:2 | `tests/e2e/embed-options.spec.js` (masonry with a block ratio and with a site-wide 1:1), `tests/e2e/sample-pages.spec.js` (`grid-landscape`, `grid-portrait`, `slideshow-portrait`) |
+| ratio `original` x grid | embed.js draws a grid square whatever the ratio, so the editor does not offer Original for a grid. A block that already holds it keeps rendering | `tests/e2e/sample-pages.spec.js` (`grid-landscape`) |
+| columns x breakpoints | columns alone step down: tablet min(columns, 3), phone min(columns, 2) for a grid and 1 for masonry; an explicit tablet or phone value wins | `tests/e2e/gallery-display.spec.js` (5 columns at 1440, 800 and 390px), `tests/e2e/embed-options.spec.js`, `tests/e2e/sample-pages.spec.js` (`combo-wide` at 390px) |
+| columns x photo count | a gallery with fewer photos than columns leaves empty cells | `tests/e2e/sample-pages.spec.js` (`grid-few`, `masonry-few`) |
+| align x layout | wide and full change the width the columns divide; full width has no side gutter | `tests/e2e/sample-pages.spec.js` (`combo-wide`, `combo-full`) |
+| duotone (site) x duotone (block) | the block value replaces the site value in `data-duotone`; without a block value the site value stays | `tests/unit/Gallery_Renderer_Test.php`, `tests/e2e/gallery-display.spec.js`, `tests/e2e/sample-pages.spec.js` (`combo-duotone`) |
+| gap 0 x radius | a gap of 0 squares the corners | `tests/e2e/embed-options.spec.js`, `tests/e2e/sample-pages.spec.js` (`combo-flush`) |
+| captions x ratio x width | overlay captions sit on cropped tiles; on a phone embed.js puts them below the tile so they do not cover it (professionals#2360); captions below add height masonry must balance | `tests/e2e/sample-pages.spec.js` (`combo-captions` at 1280 and 390px) |
+| empty or failed x layout | the reserved box shows as a blank area until it is released | `tests/e2e/embed-empty.spec.js`, `tests/e2e/gallery-display.spec.js` (failed platform call), `tests/e2e/sample-pages.spec.js` (`slideshow-empty`, `combo-empty`) |
 
 ## Sample pages
 
 `tests/e2e/sample-pages.js` creates the pages "Sample: Grid", "Sample:
 Masonry", "Sample: Slideshow", "Sample: Combinations", "Sample: Spacing and
 shape" and "Sample: Full page" on a site with wp-cli. Each block has an anchor
-that `sample-pages.spec.js` looks up. The galleries come from the platform by
+that `tests/e2e/sample-pages.spec.js` looks up. The galleries come from the platform by
 title ("Sample – Landscape", "Sample – Portrait", "Sample – Mixed", "Sample –
 Large (40+)", "Sample – Few (1 to 3)", "Sample – Empty", "Sample – PNG",
 "Sample – Fifty") or from `--<role>=<gallery id>`.
@@ -183,3 +183,18 @@ E2E_BASE_URL=https://localhost:8443 E2E_SCREENSHOT_DIR=docs/review \
 The pages show the site defaults wherever a block leaves an option empty, so
 the Galleries settings tab changes what they look like. The review screenshots
 in `docs/review/` were taken with every gallery display setting empty.
+
+## Proof contract
+
+- [ ] An option resolves block first, then shortcode, then site default, and `auto` stops the chain, and with nothing set, no `data-*` display attribute is written. Evidence: `tests/unit/Option_Precedence_Test.php::test_auto_stops_the_shortcode_layer_too` and `tests/unit/Option_Precedence_Test.php::test_a_block_on_auto_gets_the_built_in_behaviour_whatever_the_site_says` and `tests/unit/Gallery_Renderer_Test.php::test_without_any_setting_no_display_attribute_is_sent`.
+- [ ] Every platform layout maps to one of the three layouts embed.js draws, and an unknown layout is drawn as a grid. Evidence: `tests/unit/Layout_Map_Test.php::test_every_platform_layout_maps_to_a_layout_embed_js_draws` and `tests/unit/Layout_Map_Test.php::test_an_unknown_or_empty_layout_is_drawn_as_a_grid`.
+- [ ] A block on the platform default draws the mapped layout, a layout chosen in the block wins, and a gallery missing from the index renders as a grid and schedules one lookup. Evidence: `tests/unit/Gallery_Layout_Test.php::test_a_block_on_the_platform_default_draws_the_mapped_layout`, `tests/unit/Gallery_Layout_Test.php::test_a_layout_chosen_in_the_block_wins_over_the_platform` and `tests/unit/Gallery_Layout_Test.php::test_a_gallery_missing_from_the_index_is_a_grid_and_asks_for_a_lookup`.
+- [ ] A gallery drawn as masonry sends no `data-ratio`. Evidence: `tests/unit/Gallery_Layout_Test.php::test_a_gallery_drawn_as_masonry_sends_no_ratio`.
+- [ ] Columns alone step down to tablet min(columns, 3) and phone min(tablet, 2) for a grid, and an explicit tablet or phone value wins. Evidence: `tests/unit/Gallery_Renderer_Test.php::test_columns_alone_step_down_for_a_grid`, `tests/unit/Gallery_Renderer_Test.php::test_explicit_tablet_and_phone_values_win_over_the_step_down` and `tests/e2e/gallery-display.spec.js` (`a 5 column grid with no tablet or phone value steps down to 3 and 2 columns`).
+- [ ] The reserved space follows the container widths embed.js reports and is given back for an undrawn gallery. Evidence: `tests/unit/Reserved_Space_Test.php::test_the_rule_follows_the_container_width_like_embed_js`, `tests/unit/Reserved_Space_Test.php::test_an_undrawn_gallery_and_a_page_without_scripts_get_the_space_back` and `tests/e2e/gallery-display.spec.js` (`the container widths the plugin reserves space for are the ones embed.js reports`).
+- [ ] An `empty` or `error` state releases the box at once and shows the failed look or the fallback link. Evidence: `tests/unit/Gallery_Renderer_Test.php::test_the_stylesheet_releases_the_space_at_once_for_an_empty_or_failed_state` and `tests/e2e/embed-empty.spec.js` (`embed.js reports empty: the box is released within a second`, `embed.js reports error: the failed look and the fallback link show within a second`).
+- [ ] The server draws the first page with a Show more button, and a slideshow draws its first slide and ignores the page size. Evidence: `tests/unit/Declarative_Renderer_Test.php::test_a_paged_gallery_draws_the_first_page_and_the_show_more_button` and `tests/unit/Declarative_Renderer_Test.php::test_a_slideshow_draws_its_first_slide_and_ignores_the_page_size`.
+- [ ] The host box stays stable through Show more at every layout and width. Evidence: `tests/e2e/embed-cls.spec.js` (`... stays under ... from load through Show more`) and `tests/e2e/embed-layout.spec.js` (`... keeps the host box around its tiles before and after Show more`).
+- [ ] `linkTo` is ignored while the lightbox is on, and with the lightbox off a tile links to the photo. Evidence: `tests/e2e/embed-options.spec.js` (`link_to is ignored while the lightbox is on`).
+- [ ] A block duotone replaces the site duotone, and `none` turns it off. Evidence: `tests/unit/Option_Precedence_Test.php::test_a_block_duotone_in_any_colour_format_or_an_unknown_preset_hides_the_site_duotone` and `tests/e2e/sample-pages.spec.js` (`a block duotone wins over the site duotone, and off means off (#197)`).
+- [ ] A new block is wide by default and the alignment class reaches the host `div`. Evidence: `tests/unit/Gallery_Renderer_Test.php::test_alignment_classes_reach_the_host_div_for_wide_and_full_galleries` and `tests/e2e/gallery-display.spec.js` (`a new block is wide by default`).
