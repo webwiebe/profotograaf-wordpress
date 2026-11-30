@@ -10,7 +10,7 @@ namespace Profotograaf;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * GET /wp-json/profotograaf/v1/galleries/{id}/sections, for signed in editors.
+ * GET /wp-json/profotograaf/v1/galleries/{id}/sections, for callers who can edit the post named in `post_id`.
  *
  * Runs Section_Sequencer over the public embed payload of one gallery, the
  * same photos the full-page gallery draws, so the editor previews the sections
@@ -63,20 +63,23 @@ class Sections_Rest {
 				'callback'            => array( $this, 'sections' ),
 				'permission_callback' => array( $this, 'can_edit' ),
 				'args'                => array(
-					'id' => array(
+					'id'      => array(
 						'type'     => 'string',
 						'required' => true,
 					),
+					'post_id' => Post_Access::arg(),
 				),
 			)
 		);
 	}
 
 	/**
-	 * Permission check.
+	 * Permission check: the caller can edit the post named in post_id.
+	 *
+	 * @param \WP_REST_Request $request Request.
 	 */
-	public function can_edit(): bool {
-		return current_user_can( 'edit_posts' );
+	public function can_edit( $request ): bool {
+		return Post_Access::can_edit_post( $request );
 	}
 
 	/**

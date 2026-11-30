@@ -191,11 +191,11 @@ msgstr "Wijzigingen opgeslagen."
 msgid "The enquiries are queued again."
 msgstr "De aanvragen staan weer in de wachtrij."
 
-#: includes/class-gallery-rest.php:167
-#: includes/class-gallery-rest.php:185
-#: includes/class-gallery-rest.php:212
+#: includes/class-gallery-rest.php:184
+#: includes/class-gallery-rest.php:202
+#: includes/class-gallery-rest.php:229
 #: includes/class-photo-list.php:56
-#: includes/class-sections-rest.php:91
+#: includes/class-sections-rest.php:94
 #: includes/trait-api-client-writes.php:72
 #: includes/trait-api-client-writes.php:231
 msgid "A gallery id is required."

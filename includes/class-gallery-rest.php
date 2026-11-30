@@ -22,7 +22,9 @@ defined( 'ABSPATH' ) || exit;
  *   one gallery, read from the public embed payload. The gallery list's
  *   photo_count can include photos the embed drops (PNG web variants, videos).
  *
- * All need the edit_posts capability. The REST cookie nonce protects the POST.
+ * All name the post being edited in `post_id` and need edit_post on it (see
+ * Post_Access). The POST also needs edit_others_posts, because it changes the
+ * connected account. The REST cookie nonce protects the POST.
  */
 class Gallery_Rest {
 
@@ -72,6 +74,7 @@ class Gallery_Rest {
 				'methods'             => 'GET',
 				'callback'            => array( $this, 'list_galleries' ),
 				'permission_callback' => array( $this, 'can_edit' ),
+				'args'                => array( 'post_id' => Post_Access::arg() ),
 			)
 		);
 		register_rest_route(
@@ -80,12 +83,13 @@ class Gallery_Rest {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( $this, 'mark_embeddable' ),
-				'permission_callback' => array( $this, 'can_edit' ),
+				'permission_callback' => array( $this, 'can_embed' ),
 				'args'                => array(
-					'id' => array(
+					'id'      => array(
 						'type'     => 'string',
 						'required' => true,
 					),
+					'post_id' => Post_Access::arg(),
 				),
 			)
 		);
@@ -97,10 +101,11 @@ class Gallery_Rest {
 				'callback'            => array( $this, 'list_photos' ),
 				'permission_callback' => array( $this, 'can_edit' ),
 				'args'                => array(
-					'id' => array(
+					'id'      => array(
 						'type'     => 'string',
 						'required' => true,
 					),
+					'post_id' => Post_Access::arg(),
 				),
 			)
 		);
@@ -118,20 +123,32 @@ class Gallery_Rest {
 				'callback'            => array( $this, 'showable' ),
 				'permission_callback' => array( $this, 'can_edit' ),
 				'args'                => array(
-					'id' => array(
+					'id'      => array(
 						'type'     => 'string',
 						'required' => true,
 					),
+					'post_id' => Post_Access::arg(),
 				),
 			)
 		);
 	}
 
 	/**
-	 * Permission check.
+	 * Permission check for the read routes: the caller can edit the post named in post_id.
+	 *
+	 * @param \WP_REST_Request $request Request.
 	 */
-	public function can_edit(): bool {
-		return current_user_can( 'edit_posts' );
+	public function can_edit( $request ): bool {
+		return Post_Access::can_edit_post( $request );
+	}
+
+	/**
+	 * Permission check for the route that changes the connected account.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 */
+	public function can_embed( $request ): bool {
+		return Post_Access::can_change_account( $request );
 	}
 
 	/**

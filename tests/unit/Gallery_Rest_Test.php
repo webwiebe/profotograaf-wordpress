@@ -70,7 +70,7 @@ class Gallery_Rest_Test extends Gallery_Test_Case {
 		$this->connect();
 	}
 
-	public function test_all_routes_need_the_edit_posts_capability(): void {
+	public function test_all_routes_name_the_post_and_check_it(): void {
 		$routes = array();
 		Functions\when( 'register_rest_route' )->alias(
 			function ( $space, $route, $args ) use ( &$routes ) {
@@ -81,15 +81,76 @@ class Gallery_Rest_Test extends Gallery_Test_Case {
 		$this->rest->register_routes();
 
 		$this->assertCount( 4, $routes );
-		foreach ( $routes as $route ) {
+		foreach ( $routes as $name => $route ) {
 			$this->assertSame( 'profotograaf/v1', $route['namespace'] );
-			$this->assertSame( array( $this->rest, 'can_edit' ), $route['permission_callback'] );
+			$this->assertFalse( $route['args']['post_id']['required'], $name );
+			$this->assertSame( 1, $route['args']['post_id']['minimum'], $name );
+			$this->assertSame( 'integer', $route['args']['post_id']['type'], $name );
+			$expected = '/galleries/(?P<id>[A-Za-z0-9_-]{1,64})/embeddable' === $name ? 'can_embed' : 'can_edit';
+			$this->assertSame( array( $this->rest, $expected ), $route['permission_callback'], $name );
 		}
 		$this->assertSame( 'GET', $routes['/galleries']['methods'] );
 		$this->assertSame( 'POST', $routes['/galleries/(?P<id>[A-Za-z0-9_-]{1,64})/embeddable']['methods'] );
+	}
 
-		Functions\expect( 'current_user_can' )->once()->with( 'edit_posts' )->andReturn( false );
-		$this->assertFalse( $this->rest->can_edit() );
+	/**
+	 * A user with the given capabilities: edit_post is true only for the listed posts.
+	 *
+	 * @param list<int>    $editable Posts the user may edit.
+	 * @param list<string> $caps     Other capabilities the user holds.
+	 */
+	private function user_who_can( array $editable, array $caps = array() ): void {
+		Functions\when( 'current_user_can' )->alias(
+			static function ( $cap, $post_id = null ) use ( $editable, $caps ): bool {
+				if ( 'edit_post' === $cap ) {
+					return in_array( (int) $post_id, $editable, true );
+				}
+				return in_array( $cap, $caps, true );
+			}
+		);
+	}
+
+	public function test_a_contributor_cannot_reach_the_routes_from_a_post_they_do_not_edit(): void {
+		$this->user_who_can( array( 5 ), array( 'edit_posts' ) );
+
+		$this->assertFalse( $this->rest->can_edit( new Rest_Request_Stub( array( 'post_id' => 9 ) ) ) );
+		$this->assertFalse( $this->rest->can_embed( new Rest_Request_Stub( array( 'post_id' => 9 ) ) ) );
+	}
+
+	public function test_a_post_id_that_is_not_a_positive_whole_number_is_refused(): void {
+		$this->user_who_can( array( 5 ), array( 'edit_posts', 'edit_others_posts', 'edit_theme_options' ) );
+
+		foreach ( array( array( 'post_id' => 0 ), array( 'post_id' => 'abc' ), array( 'post_id' => -5 ), array( 'post_id' => '5.5' ), array( 'post_id' => '5abc' ) ) as $params ) {
+			$this->assertFalse( $this->rest->can_edit( new Rest_Request_Stub( $params ) ), wp_json_encode( $params ) );
+			$this->assertFalse( $this->rest->can_embed( new Rest_Request_Stub( $params ) ), wp_json_encode( $params ) );
+		}
+	}
+
+	public function test_a_request_without_a_post_is_for_the_site_editor_and_needs_edit_theme_options(): void {
+		$this->user_who_can( array( 5 ), array( 'edit_posts', 'edit_others_posts' ) );
+		$this->assertFalse( $this->rest->can_edit( new Rest_Request_Stub( array() ) ), 'a Contributor or Editor without a post' );
+
+		$this->user_who_can( array(), array( 'edit_theme_options' ) );
+		$this->assertTrue( $this->rest->can_edit( new Rest_Request_Stub( array() ) ) );
+		$this->assertFalse( $this->rest->can_embed( new Rest_Request_Stub( array() ) ), 'embedding also needs edit_others_posts' );
+
+		$this->user_who_can( array(), array( 'edit_theme_options', 'edit_others_posts' ) );
+		$this->assertTrue( $this->rest->can_embed( new Rest_Request_Stub( array() ) ) );
+	}
+
+	public function test_a_contributor_reads_from_their_own_post_but_cannot_switch_embedding_on(): void {
+		$this->user_who_can( array( 5 ), array( 'edit_posts' ) );
+		$request = new Rest_Request_Stub( array( 'post_id' => 5 ) );
+
+		$this->assertTrue( $this->rest->can_edit( $request ) );
+		$this->assertFalse( $this->rest->can_embed( $request ) );
+	}
+
+	public function test_an_editor_may_switch_embedding_on_from_a_post_they_edit(): void {
+		$this->user_who_can( array( 5 ), array( 'edit_posts', 'edit_others_posts' ) );
+
+		$this->assertTrue( $this->rest->can_embed( new Rest_Request_Stub( array( 'post_id' => '5' ) ) ) );
+		$this->assertFalse( $this->rest->can_embed( new Rest_Request_Stub( array( 'post_id' => 6 ) ) ) );
 	}
 
 	public function test_it_lists_the_galleries_and_remembers_them(): void {
@@ -301,7 +362,7 @@ class Gallery_Rest_Test extends Gallery_Test_Case {
 		$route = $routes['/galleries/(?P<id>[A-Za-z0-9_-]{1,64})/photos'];
 		$this->assertSame( 'GET', $route['methods'] );
 		Functions\when( 'current_user_can' )->justReturn( false );
-		$this->assertFalse( call_user_func( $route['permission_callback'] ) );
+		$this->assertFalse( call_user_func( $route['permission_callback'], new Rest_Request_Stub( array( 'post_id' => 5 ) ) ) );
 	}
 
 	/**

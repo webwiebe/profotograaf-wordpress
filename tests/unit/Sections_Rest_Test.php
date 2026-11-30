@@ -54,7 +54,7 @@ class Sections_Rest_Test extends Gallery_Test_Case {
 		return array( 'photos' => $photos );
 	}
 
-	public function test_the_route_needs_the_edit_posts_capability(): void {
+	public function test_the_route_names_the_post_and_checks_it(): void {
 		$routes = array();
 		Functions\when( 'register_rest_route' )->alias(
 			function ( $space, $route, $args ) use ( &$routes ) {
@@ -68,8 +68,17 @@ class Sections_Rest_Test extends Gallery_Test_Case {
 		$this->assertSame( 'profotograaf/v1', $route['namespace'] );
 		$this->assertSame( 'GET', $route['methods'] );
 		$this->assertSame( array( $this->rest, 'can_edit' ), $route['permission_callback'] );
-		Functions\expect( 'current_user_can' )->once()->with( 'edit_posts' )->andReturn( false );
-		$this->assertFalse( $this->rest->can_edit() );
+		$this->assertFalse( $route['args']['post_id']['required'] );
+		$this->assertSame( 'integer', $route['args']['post_id']['type'] );
+	}
+
+	public function test_only_a_caller_who_can_edit_the_named_post_passes(): void {
+		Functions\when( 'current_user_can' )->alias( fn( $cap, $id = null ) => 'edit_post' === $cap && 5 === (int) $id );
+
+		$this->assertTrue( $this->rest->can_edit( new Rest_Request_Stub( array( 'post_id' => 5 ) ) ) );
+		$this->assertFalse( $this->rest->can_edit( new Rest_Request_Stub( array( 'post_id' => 9 ) ) ) );
+		$this->assertFalse( $this->rest->can_edit( new Rest_Request_Stub( array() ) ) );
+		$this->assertFalse( $this->rest->can_edit( new Rest_Request_Stub( array( 'post_id' => -5 ) ) ) );
 	}
 
 	public function test_it_sequences_the_public_payload_with_the_default_preset(): void {
