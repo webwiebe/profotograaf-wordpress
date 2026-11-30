@@ -187,3 +187,18 @@ The renderer writes this markup and the front-end script
   `gallery`, `source=embed` and `origin`, sent once when the gallery is
   visible and never under Do Not Track or Global Privacy Control. It becomes a
   documented contract in wiebe-xyz/professionals#2394.
+
+## Proof contract
+
+- [ ] The three presets repeat their pattern with the documented photos per cycle (calm 8, editorial 19, playful 32). Evidence: `tests/unit/Sections_Schema_Test.php::test_a_preset_cycle_takes_the_documented_number_of_photos`.
+- [ ] Every photo shows once, every section is full, and one editorial cycle takes 19 photos in gallery order. Evidence: `tests/unit/Section_Sequencer_Test.php::test_every_photo_shows_once_and_every_section_is_full` and `tests/unit/Section_Sequencer_Test.php::test_one_editorial_cycle_takes_19_photos_in_gallery_order`.
+- [ ] When too few photos are left, the remainder becomes full rows of the section it replaces and keeps that section's gap and captions. Evidence: `tests/unit/Section_Sequencer_Test.php::test_the_pattern_repeats_and_the_rest_becomes_full_rows` and `tests/unit/Section_Sequencer_Test.php::test_the_rest_keeps_the_gap_and_captions_of_the_section_it_replaces`.
+- [ ] A picked photo lands on its slot and leaves the flow, and bad or excluded picks are ignored. Evidence: `tests/unit/Section_Sequencer_Test.php::test_a_pick_lands_on_its_slot_and_leaves_the_flow` and `tests/unit/Section_Sequencer_Test.php::test_bad_picks_are_ignored`.
+- [ ] A `text` section takes no photos and never ends the gallery. Evidence: `tests/unit/Section_Sequencer_Test.php::test_text_stays_before_the_tail_and_never_ends_the_gallery`.
+- [ ] Field values are clamped to the shared table in `includes/sections.json`. Evidence: `tests/unit/Sections_Schema_Test.php::test_normalise_clamps_numbers_and_rejects_unknown_values`.
+- [ ] The renderer writes the markup contract, with photo indexes running flat across sections in render order. Evidence: `tests/unit/Full_Page_Renderer_Test.php::test_every_section_type_writes_its_contract_markup` and `tests/unit/Full_Page_Renderer_Test.php::test_indexes_run_flat_across_sections_in_render_order`.
+- [ ] Block picks win over the picks of the gallery's own layout on Profotograaf. Evidence: `tests/unit/Full_Page_Renderer_Test.php::test_block_picks_win_over_the_picks_of_the_payload`.
+- [ ] The public payload is cached with its version and reused without a request, and a watermarked gallery uses only the `web` variant. Evidence: `tests/unit/Full_Page_Payload_Test.php::test_a_fresh_entry_is_reused_without_a_request` and `tests/unit/Full_Page_Renderer_Test.php::test_a_watermarked_gallery_uses_only_web`.
+- [ ] The preview route returns the sequenced sections and the gallery's own preset. Evidence: `tests/unit/Sections_Rest_Test.php::test_it_reports_the_preset_of_the_gallery_and_sequences_it_on_request`.
+- [ ] The lightbox steps across sections, and the view beacon is skipped under Do Not Track and Global Privacy Control. Evidence: `blocks/full-page-gallery/view.test.ts` (`steps across sections and stops at the ends`, `is skipped under Do Not Track and Global Privacy Control`).
+- [ ] Every preset shows 50 photos in full sections on the sample page. Evidence: `tests/e2e/full-page.spec.js` (`every preset shows 50 photos in full sections on ...`).

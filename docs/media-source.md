@@ -5,24 +5,24 @@ Design note for issue #44 (spike, part of epic #48). Status: Superseded by [virt
 ## Recommendation
 
 1. Ship an opt-in import first. A Profotograaf photo becomes a normal Media Library attachment the moment an editor uses it, with the platform photo id stored in post meta. Every core feature that needs an attachment id then works (featured image, Gallery block, lightbox, duotone, srcset, REST `media`, other plugins).
-2. Offer the photos in two places: a "Profotograaf" category in the block inserter media tab (single photo per click) and an "Import from Profotograaf" screen under Media with multi-select. A tab in the classic media modal follows later, because it is the only way to feed the Gallery block several photos at once.
+2. Offer the photos in two places: a "Profotograaf" category in the block inserter media tab (single photo per click) and an "Import from Profotograaf" screen under Media with multi-select. A tab in the classic media modal (built since) is the way to feed the Gallery block several photos at once.
 3. Build virtual attachments after that, behind the same setting (shipped, see virtual-attachments.md).
 4. Keep the Profotograaf gallery block for live embeds and client delivery. It renders the platform's own layouts and views, which the core blocks do not.
 
 ## What the platform gives today
 
-Read from `docs/embed-api.md` and `docs/public-image-urls.md` in the platform repository, and from this plugin's `Api_Client`.
+Read from `docs/embed-api.md` and `docs/public-image-urls.md` in `wiebe-xyz/professionals`, and from this plugin's `Api_Client`.
 
 | Fact | Consequence for this feature |
 | --- | --- |
-| Photos are only listed per gallery: `GET /api/v1/embed/galleries/{id}`, public, no credentials, ETag, `s-maxage=300`. | No library-wide photo list, no search, no paging on the platform. The plugin has to build those. |
+| Photos are only listed per gallery: `GET /api/v1/embed/galleries/{id}`, public, no credentials, ETag, `s-maxage=300`. | This was the state when the note was written. The platform now also lists photos library-wide (`GET /api/v1/embed/photos`, scope `galleries:read`, described in `docs/media-lifecycle.md`), and the plugin reads that list. |
 | `GET /api/v1/embed/galleries` (token, scope `galleries:read`) lists up to 500 galleries with `embeddable` and `available`. | Only galleries with embedding switched on and currently available expose photos. A photographer who never opted a gallery in sees an empty media tab. |
 | A photo has `id`, `width`, `height`, `alt` (always empty today), `title`, `caption`, `images[]` (`thumb` 400 px square, `web` fitting inside 1600 px) and an optional `crop`. | Alt text falls back to `title` or `caption`. The largest file available is 1600 px on the long edge. Originals are not served. |
 | Image URLs are `/share/img/{asset}/{variant}-{version}.jpg`, `Cache-Control: immutable` for a year, `Cross-Origin-Resource-Policy: cross-origin`. The docs list no `Access-Control-Allow-Origin` for images. | A browser `fetch()` from the WordPress admin to these URLs probably fails CORS. This matters for how core imports an inserter item (see "Block inserter"). Needs a check against the live host. |
 | The file name carries the asset id in the path but the last segment is `web-{version}.jpg`. | The file name alone cannot identify the photo after an upload. |
 | Unpublishing, adding a password or switching embedding off makes the origin answer 404 at once. Edge and browser copies live on for up to a year. | Hot-linked photos break unpredictably after an unpublish. Imported copies stay. |
 | The `web` variant of a watermarked gallery carries the mark, and `thumb` is not served. | Imports from a watermarked gallery carry the mark. The thumbnail preview in the picker needs a fallback to `web`. |
-| The plugin token holds `galleries:read` and `leads:write`. `galleries:embed` exists for tokens paired after #1754. | Reading photos needs no new scope, because the per-gallery endpoint is public. A library-wide endpoint would need a new one. |
+| The plugin token holds `galleries:read` and `leads:write`. `galleries:embed` exists for tokens paired after #1754. | Reading photos needs no new scope, because the per-gallery endpoint is public. The library-wide list uses the same scope. |
 
 ## What WordPress offers (verified)
 
@@ -101,14 +101,13 @@ Recommendation at the time: prototype it as a spike behind the opt-in setting af
 
 The platform lists photos per gallery only. The plugin builds a catalogue:
 
-- Source list: embeddable and available galleries from the existing gallery list (#17's `Gallery_Index` already remembers up to 500).
-- Photos: one public `GET /embed/galleries/{id}` per gallery, with `If-None-Match` and the platform's five minute freshness. Stored in a transient keyed by gallery id and `version`, refreshed by a cron job and by the editor on demand. The editor never waits on more than one gallery fetch at a time.
+- Photos: the library-wide `GET /api/v1/embed/photos`, read in pages of 200 and capped at 2000 photos (`Photo_Catalogue::MAX_PHOTOS`). `Photo_Catalogue` stores the result in the option `profotograaf_photo_catalogue`, keeps the stored copy flagged stale when a refresh fails, and refreshes by cron twice a day and by the editor on demand. This replaced the per-gallery public fetch with transients that this note first proposed.
 - A REST route `GET /profotograaf/v1/photos?search=&gallery=&page=&per_page=` (`upload_files`, `per_page` capped at 100) searches `title`, `caption`, `alt` and the gallery title over the catalogue, orders by gallery `updated_at` then position, slices the page and returns `{ items, totalItems, totalPages }` with the item shape above.
 - The inserter category's `fetch` calls this route through `apiFetch` and returns the same totals, which gives core's pager.
 
 Typing a gallery name lists that gallery's photos. The inserter offers no filter dropdown, so this is the only gallery filter there. The Import screen can have a real gallery filter.
 
-The cost is one fetch per gallery to build the first catalogue. It scales to the low hundreds of galleries. Beyond that the platform needs a library-wide listing (platform issue P2).
+The catalogue is cut off at 2000 photos and says so. A larger library relies on the change feed for removals (`docs/media-lifecycle.md`).
 
 ### Multi-select
 
@@ -163,7 +162,7 @@ Superseded list, now built. Order is the dependency order. "Platform" names the 
 Platform issues to open in `wiebe-xyz/professionals` (proposed, not created):
 
 - P1: `Access-Control-Allow-Origin: *` on `/share/img/*` and a stable download file name containing the asset id. Removes the proxy route in issue 5.
-- P2: Library-wide photo listing for the plugin token with paging and text search (new scope, for example `photos:read`). Needed above a few hundred galleries.
+- P2: Library-wide photo listing for the plugin token. Built as `GET /api/v1/embed/photos` under `galleries:read`, with paging and `updated_since`. Text search is still done in the plugin.
 - P3: A larger served variant or an original for the plugin token. Without it imports stay at 1600 px.
 - P4: A way to learn that a gallery stopped serving public images (webhook, or `available` plus a change feed). Needed for #46 and for the virtual attachment decision.
 - P5: Populate `alt` (#1695 in the platform tracker). Until then imports use the title.
@@ -178,3 +177,17 @@ Platform issues to open in `wiebe-xyz/professionals` (proposed, not created):
 6. Path A (plugin streams the file) or waiting for P1 (platform CORS and file name)? Path A ships without the platform and costs a PHP request per insertion.
 7. Does the `crop` rectangle apply to the `web` variant on the platform side already? The embed docs name it for the embed renderer only.
 8. Should the Profotograaf category appear for all roles that can edit posts, or only administrators and editors, as the gallery picker does today?
+
+## Proof contract
+
+This note is superseded. The virtual attachments it proposed are specified and proven in `docs/virtual-attachments.md`, and the removal and change behaviour in `docs/media-lifecycle.md`. The checks below cover what remains of this note: the opt-in import and the media tabs.
+
+- [ ] The media source is off by default and nothing registers or loads while it is off. Evidence: `tests/unit/Settings_Test.php::test_the_media_source_is_off_by_default_and_saving_it_on_turns_it_on`, `tests/unit/Photo_Catalogue_Test.php::test_nothing_happens_while_the_media_source_is_off` and `tests/e2e/media-import.spec.js` "the entry and the screen are absent while the setting is off".
+- [ ] An import stores the photo id meta and a second import of the same photo returns the same attachment. Evidence: `tests/unit/Photo_Importer_Test.php::test_it_downloads_the_web_variant_and_stores_the_photo_with_its_meta` and `test_a_second_import_of_the_same_photo_returns_the_same_attachment`.
+- [ ] The importer refuses users without `upload_files` and URLs outside the platform host. Evidence: `tests/unit/Photo_Importer_Test.php::test_it_refuses_without_the_upload_files_capability` and `test_it_refuses_a_url_outside_the_platform_host`.
+- [ ] Alt text falls back to the title. Evidence: `tests/unit/Photo_Importer_Test.php::test_the_alt_text_falls_back_to_the_title`.
+- [ ] A failing platform serves the stored catalogue flagged stale. Evidence: `tests/unit/Photo_Catalogue_Test.php::test_a_failing_platform_serves_the_stored_copy_as_stale_and_logs_it`.
+- [ ] The photos route searches, pages and needs `upload_files`. Evidence: `tests/unit/Photo_Rest_Test.php::test_the_route_needs_upload_files_and_has_paging_args`, `test_it_searches_the_catalogue` and `test_it_pages_with_correct_totals`.
+- [ ] The inserter category fetch never rejects and returns the attachment id of an imported photo. Evidence: `blocks/inserter-category/fetch.test.ts` "never rejects: a platform error shows an empty list and logs" and "passes the attachment id of an imported photo so core inserts without an upload".
+- [ ] The signed file route binds photo, user and expiry, and refuses a forged or expired signature and any host other than the platform. Evidence: `tests/unit/Photo_File_Route_Test.php::test_a_signature_binds_photo_user_and_expiry`, `test_a_forged_expired_or_foreign_signature_is_refused` and `test_it_never_downloads_from_another_host`.
+- [ ] The media modal tab loads only with the setting on and `upload_files`. Evidence: `tests/unit/Media_Modal_Tab_Test.php::test_nothing_loads_with_the_setting_off` and `test_nothing_loads_without_upload_files`.

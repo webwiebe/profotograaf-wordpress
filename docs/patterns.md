@@ -27,3 +27,15 @@ the block plugin is listed.
 - `tests/e2e/patterns-tt5.spec.js`: every registered pattern becomes a page that renders for a
   visitor on Twenty Twenty-Five without PHP notices. The client portal pattern is one dynamic
   block and shows nothing until the site is connected, so only its status and notices are checked.
+
+## Proof contract
+
+- [ ] The plugin registers the seven patterns, each in the Profotograaf and Photography categories. Evidence: `tests/unit/Patterns_Test.php::test_it_registers_the_seven_patterns_in_both_categories`.
+- [ ] Both pattern categories are registered. Evidence: `tests/unit/Patterns_Test.php::test_it_registers_the_profotograaf_category` and `tests/unit/Patterns_Test.php::test_it_registers_the_photography_category`.
+- [ ] All pattern text, keywords and block attribute text go through `__()`. Evidence: `tests/unit/Patterns_Test.php::test_all_pattern_text_goes_through_translation`.
+- [ ] Patterns use only gallery display options and client portal attributes that the blocks define. Evidence: `tests/unit/Patterns_Test.php::test_gallery_blocks_use_only_known_display_options` and `tests/unit/Patterns_Test.php::test_client_portal_blocks_use_only_known_attributes`.
+- [ ] Every plugin pattern has a core-only version in `pattern-directory/`. Evidence: `tests/unit/Pattern_Directory_Test.php::test_every_plugin_pattern_has_a_core_only_version`.
+- [ ] The core-only versions use blocks from core only. Evidence: `tests/unit/Pattern_Directory_Test.php::test_core_only_versions_use_core_blocks_only`.
+- [ ] The gallery placeholders in the core-only versions link to the single-block plugin. Evidence: `tests/unit/Pattern_Directory_Test.php::test_gallery_placeholders_link_to_the_block`.
+- [ ] Every registered pattern becomes a page that renders on Twenty Twenty-Five without PHP notices. Evidence: `tests/e2e/patterns-tt5.spec.js` ("each pattern renders as a page for a visitor").
+- [ ] `pattern-directory/` stays out of the plugin zip. Evidence: none yet (manual: build with `bin/build-release.sh` and list the zip; `.distignore` excludes `/pattern-directory`).
