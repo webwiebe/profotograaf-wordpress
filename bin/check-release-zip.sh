@@ -47,13 +47,13 @@ top="$(echo "$listing" | cut -d/ -f1 | sort -u)"
 [[ "$top" == "profotograaf" ]] || fail "the zip must hold one folder named profotograaf, found: $top"
 
 for required in profotograaf.php readme.txt uninstall.php includes/class-plugin.php build/gallery/block.json build/full-page-gallery/block.json languages/profotograaf.pot; do
-	echo "$listing" | grep -qx "profotograaf/$required" || fail "profotograaf/$required is missing"
+	grep -qx "profotograaf/$required" <<<"$listing" || fail "profotograaf/$required is missing"
 done
 for file in "${updater_files[@]}"; do
-	echo "$listing" | grep -qx "profotograaf/$file" || fail "profotograaf/$file is missing (the GitHub zip carries the update source)"
+	grep -qx "profotograaf/$file" <<<"$listing" || fail "profotograaf/$file is missing (the GitHub zip carries the update source)"
 done
 unzip -p "$versioned" profotograaf/profotograaf.php | grep -q '^ \* Update URI: *https://github.com/webwiebe/profotograaf-wordpress' || fail "the GitHub zip lacks the Update URI header"
-echo "$listing" | grep -q '^profotograaf/build/.*\.js$' || fail "the zip holds no built block scripts"
+grep -q '^profotograaf/build/.*\.js$' <<<"$listing" || fail "the zip holds no built block scripts"
 
 for unwanted in '\.git/' 'node_modules/' 'tests/' 'vendor/' 'blocks/' 'docs/review/' 'composer\.json' 'package\.json' '\.github/'; do
 	if echo "$listing" | grep -Eq "^profotograaf/${unwanted}"; then
