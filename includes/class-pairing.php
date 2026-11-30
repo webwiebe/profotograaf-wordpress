@@ -124,7 +124,7 @@ class Pairing {
 			);
 		}
 
-		$uri = self::approval_uri( $body );
+		$uri     = self::approval_uri( $body );
 		$pairing = array(
 			'device_code'      => (string) $body['device_code'],
 			'user_code'        => (string) $body['user_code'],

@@ -143,17 +143,17 @@ class Pairing_Test extends Wp_Test_Case {
 	 */
 	public static function foreign_links(): array {
 		return array(
-			'another host'              => array( 'https://evil.example.com/app/devices/approve?code=ABCD-EFGH' ),
-			'a look-alike subdomain'    => array( 'https://profotograaf.nl.evil.example.com/app/devices/approve' ),
-			'a longer host name'        => array( 'https://evilprofotograaf.nl/app/devices/approve' ),
+			'another host'                => array( 'https://evil.example.com/app/devices/approve?code=ABCD-EFGH' ),
+			'a look-alike subdomain'      => array( 'https://profotograaf.nl.evil.example.com/app/devices/approve' ),
+			'a longer host name'          => array( 'https://evilprofotograaf.nl/app/devices/approve' ),
 			'credentials naming the host' => array( 'https://profotograaf.nl@evil.example.com/app/devices/approve' ),
-			'credentials on the host'   => array( 'https://user:pass@profotograaf.nl/app/devices/approve' ),
-			'a backslash'               => array( 'https://evil.example.com\\@profotograaf.nl/app/devices/approve' ),
-			'plain http'                => array( 'http://profotograaf.nl/app/devices/approve' ),
-			'another port'              => array( 'https://profotograaf.nl:8443/app/devices/approve' ),
-			'a scheme-relative link'    => array( '//evil.example.com/app/devices/approve' ),
-			'a script link'             => array( 'javascript:alert(1)' ),
-			'a space'                   => array( 'https://profotograaf.nl/app/devices/approve evil' ),
+			'credentials on the host'     => array( 'https://user:pass@profotograaf.nl/app/devices/approve' ),
+			'a backslash'                 => array( 'https://evil.example.com\\@profotograaf.nl/app/devices/approve' ),
+			'plain http'                  => array( 'http://profotograaf.nl/app/devices/approve' ),
+			'another port'                => array( 'https://profotograaf.nl:8443/app/devices/approve' ),
+			'a scheme-relative link'      => array( '//evil.example.com/app/devices/approve' ),
+			'a script link'               => array( 'javascript:alert(1)' ),
+			'a space'                     => array( 'https://profotograaf.nl/app/devices/approve evil' ),
 		);
 	}
 
