@@ -124,10 +124,7 @@ class Pairing {
 			);
 		}
 
-		$uri = (string) ( $body['verification_uri_complete'] ?? $body['verification_uri'] ?? '' );
-		if ( '' === $uri ) {
-			$uri = Config::platform_endpoint( '/app/devices/approve' );
-		}
+		$uri = self::approval_uri( $body );
 		$pairing = array(
 			'device_code'      => (string) $body['device_code'],
 			'user_code'        => (string) $body['user_code'],
@@ -143,6 +140,44 @@ class Pairing {
 			'expires_at'       => $pairing['expires_at'],
 			'interval'         => $pairing['interval'],
 		);
+	}
+
+	/**
+	 * The approval link to show: the first link of the response that sits on the
+	 * platform host, or the platform's own approval page. The user is sent to
+	 * this link and asked to sign in there, so a response that names another
+	 * host never decides where they go.
+	 *
+	 * @param array<string,mixed> $body Decoded initiate response.
+	 */
+	private static function approval_uri( array $body ): string {
+		foreach ( array( 'verification_uri_complete', 'verification_uri' ) as $field ) {
+			$uri = (string) ( $body[ $field ] ?? '' );
+			if ( '' !== $uri && self::on_platform( $uri ) ) {
+				return $uri;
+			}
+		}
+		return Config::platform_endpoint( '/app/devices/approve' );
+	}
+
+	/**
+	 * Whether a link points at the configured platform: the same scheme, host
+	 * and port, no credentials in the link and no characters a browser could
+	 * read differently from the parser here.
+	 *
+	 * @param string $uri Link from the platform response.
+	 */
+	private static function on_platform( string $uri ): bool {
+		if ( preg_match( '/[\\\\\x00-\x20\x7f]/', $uri ) ) {
+			return false;
+		}
+		$link     = wp_parse_url( $uri );
+		$platform = wp_parse_url( Config::platform_url() );
+		if ( ! is_array( $link ) || ! is_array( $platform ) || isset( $link['user'] ) || isset( $link['pass'] ) ) {
+			return false;
+		}
+		$origin = static fn( array $parts ): string => strtolower( ( $parts['scheme'] ?? '' ) . '://' . ( $parts['host'] ?? '' ) . ':' . ( $parts['port'] ?? ( 'https' === strtolower( $parts['scheme'] ?? '' ) ? 443 : 80 ) ) );
+		return isset( $link['host'], $link['scheme'] ) && $origin( $link ) === $origin( $platform );
 	}
 
 	/**
