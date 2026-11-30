@@ -247,11 +247,11 @@ msgstr "Deze site is niet verbonden met Profotograaf."
 msgid "Profotograaf did not start the connection. Try again in a moment."
 msgstr "Profotograaf heeft de verbinding niet gestart. Probeer het zo opnieuw."
 
-#: includes/class-pairing.php:261
+#: includes/class-pairing.php:296
 msgid "Could not check the connection. Trying again."
 msgstr "De verbinding kon niet worden gecontroleerd. Nieuwe poging."
 
-#: includes/class-pairing.php:283
+#: includes/class-pairing.php:318
 msgid "Profotograaf approved the connection but sent no tokens. Start again."
 msgstr "Profotograaf keurde de verbinding goed maar stuurde geen tokens. Begin opnieuw."
 
