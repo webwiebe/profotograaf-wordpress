@@ -387,11 +387,11 @@ msgstr "Guarda questa galleria su Profotograaf"
 msgid "Profotograaf did not start the connection. Try again in a moment."
 msgstr "Profotograaf non ha avviato la connessione. Riprova tra un momento."
 
-#: includes/class-pairing.php:261
+#: includes/class-pairing.php:296
 msgid "Could not check the connection. Trying again."
 msgstr "Non è stato possibile controllare la connessione. Nuovo tentativo in corso."
 
-#: includes/class-pairing.php:283
+#: includes/class-pairing.php:318
 msgid "Profotograaf approved the connection but sent no tokens. Start again."
 msgstr "Profotograaf ha approvato la connessione ma non ha inviato token. Ricomincia."
 

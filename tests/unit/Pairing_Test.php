@@ -138,6 +138,82 @@ class Pairing_Test extends Wp_Test_Case {
 		$this->assertSame( $expected, $this->connection->pairing()['verification_uri'] );
 	}
 
+	/**
+	 * @return array<string,array{0:string}>
+	 */
+	public static function foreign_links(): array {
+		return array(
+			'another host'                => array( 'https://evil.example.com/app/devices/approve?code=ABCD-EFGH' ),
+			'a look-alike subdomain'      => array( 'https://profotograaf.nl.evil.example.com/app/devices/approve' ),
+			'a longer host name'          => array( 'https://evilprofotograaf.nl/app/devices/approve' ),
+			'credentials naming the host' => array( 'https://profotograaf.nl@evil.example.com/app/devices/approve' ),
+			'credentials on the host'     => array( 'https://user:pass@profotograaf.nl/app/devices/approve' ),
+			'a backslash'                 => array( 'https://evil.example.com\\@profotograaf.nl/app/devices/approve' ),
+			'plain http'                  => array( 'http://profotograaf.nl/app/devices/approve' ),
+			'another port'                => array( 'https://profotograaf.nl:8443/app/devices/approve' ),
+			'a scheme-relative link'      => array( '//evil.example.com/app/devices/approve' ),
+			'a script link'               => array( 'javascript:alert(1)' ),
+			'a space'                     => array( 'https://profotograaf.nl/app/devices/approve evil' ),
+		);
+	}
+
+	/**
+	 * @dataProvider foreign_links
+	 */
+	public function test_an_approval_link_on_another_host_is_not_followed( string $foreign ): void {
+		$this->http->reply(
+			201,
+			array(
+				'device_code'               => 'secret-device-code',
+				'user_code'                 => 'ABCD-EFGH',
+				'verification_uri'          => $foreign,
+				'verification_uri_complete' => $foreign,
+				'expires_in'                => 600,
+				'interval'                  => 3,
+			)
+		);
+
+		$result = $this->pairing->start( array(), 'settings' );
+
+		$this->assertSame( 'https://profotograaf.nl/app/devices/approve?ref=wordpress-plugin&surface=settings', $result['verification_uri'] );
+		$this->assertSame( $result['verification_uri'], $this->connection->pairing()['verification_uri'] );
+	}
+
+	public function test_the_plain_link_is_used_when_only_the_complete_link_is_foreign(): void {
+		$this->http->reply(
+			201,
+			array(
+				'device_code'               => 'secret-device-code',
+				'user_code'                 => 'ABCD-EFGH',
+				'verification_uri'          => 'https://profotograaf.nl/app/devices/approve',
+				'verification_uri_complete' => 'https://evil.example.com/app/devices/approve?code=ABCD-EFGH',
+				'expires_in'                => 600,
+				'interval'                  => 3,
+			)
+		);
+
+		$result = $this->pairing->start();
+
+		$this->assertSame( 'https://profotograaf.nl/app/devices/approve?ref=wordpress-plugin', $result['verification_uri'] );
+	}
+
+	public function test_the_host_of_the_configured_platform_is_accepted(): void {
+		$this->http->reply(
+			201,
+			array(
+				'device_code'               => 'secret-device-code',
+				'user_code'                 => 'ABCD-EFGH',
+				'verification_uri_complete' => 'https://PROFOTOGRAAF.nl:443/app/devices/approve?code=ABCD-EFGH',
+				'expires_in'                => 600,
+				'interval'                  => 3,
+			)
+		);
+
+		$result = $this->pairing->start();
+
+		$this->assertSame( 'https://PROFOTOGRAAF.nl:443/app/devices/approve?code=ABCD-EFGH&ref=wordpress-plugin', $result['verification_uri'] );
+	}
+
 	public function test_a_link_without_a_query_gets_a_question_mark(): void {
 		$this->assertSame( 'https://profotograaf.nl/app/devices/approve?ref=wordpress-plugin&surface=settings', Pairing::attributed( 'https://profotograaf.nl/app/devices/approve', 'settings' ) );
 	}
