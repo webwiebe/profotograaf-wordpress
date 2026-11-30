@@ -18,15 +18,15 @@ unzip -q "$root/dist/$slug.zip" -d "$unpacked"
 wp plugin install plugin-check --activate
 wp plugin activate "$slug"
 report="$(wp plugin check "$slug" --format=json 2>&1 || true)"
-echo "$report" | tail -n 100
-errors="$(echo "$report" | { grep -o '"type":"ERROR"' || true; } | wc -l | tr -d ' ')"
+tail -n 100 <<<"$report"
+errors="$({ grep -o '"type":"ERROR"' <<<"$report" || true; } | wc -l | tr -d ' ')"
 echo "Plugin Check errors: $errors"
 [[ "$errors" == "0" ]]
 
 id="$(wp post create --post_status=publish --post_title="Block directory check" --porcelain \
 	--post_content='<!-- wp:profotograaf-gallery-block/gallery {"source":"gallery-id-1234","layout":"grid"} /-->')"
 html="$(curl -fsS "http://localhost:${port}/?p=${id}")"
-echo "$html" | grep -q 'data-profotograaf-gallery="gallery-id-1234"'
-echo "$html" | grep -q 'data-layout="grid"'
-echo "$html" | grep -q 'data-platform="https://profotograaf.nl"'
+grep -q 'data-profotograaf-gallery="gallery-id-1234"' <<<"$html"
+grep -q 'data-layout="grid"' <<<"$html"
+grep -q 'data-platform="https://profotograaf.nl"' <<<"$html"
 echo "Front end renders the block and loads its own copy of the embed script."
