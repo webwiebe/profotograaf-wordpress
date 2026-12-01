@@ -4,7 +4,7 @@ Tags: photography, gallery, client gallery, portfolio, elementor
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 8.1
-Stable tag: 0.2.11
+Stable tag: 0.2.12
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,9 @@ Yes. Every site in the network connects to Profotograaf on its own, because each
 
 == Changelog ==
 
+= 0.2.12 =
+* Release: this version carries the changes listed under 0.2.11. Version 0.2.11 was never released, because one of its release checks failed on a test setup problem.
+
 = 0.2.11 =
 * Security: the connection tokens are encrypted in the options table with a key derived from the security keys in wp-config.php. Tokens stored by an earlier version are encrypted when an administrator opens an admin screen after the update, or at the next token refresh. If those keys change, the plugin asks you to connect again.
 * Security: the pairing flow follows an approval link only when it points to the Profotograaf platform host. Any other link falls back to the platform's own approval page.
@@ -394,6 +397,9 @@ Yes. Every site in the network connects to Profotograaf on its own, because each
 * Connect adds this site to the sites allowed to embed your pages, Disconnect removes the site from your account's devices, and the gallery script ships with the plugin.
 
 == Upgrade Notice ==
+
+= 0.2.12 =
+Security update: encrypted connection tokens, a host check on the approval link and permission checks on the gallery routes of the block editor. Version 0.2.11 was never released.
 
 = 0.2.11 =
 Security update: encrypted connection tokens, a host check on the approval link and permission checks on the gallery routes of the block editor.
