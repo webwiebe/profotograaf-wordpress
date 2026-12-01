@@ -265,16 +265,19 @@ function deviceToken( { res, body } ) {
 	return json( res, 200, { status: 'approved', ...tokenPair() } );
 }
 
-function deviceInitiate( { res, body } ) {
+function deviceInitiate( { req, res, body } ) {
 	if ( body.client_id !== 'wordpress' ) {
 		return json( res, 400, { error: 'unknown client_id', code: 'device.unknown_client' } );
 	}
 	state.initiate = body;
+	// The plugin follows an approval link only on the host it is configured with,
+	// so the link names the host this request used, as the real platform's does.
+	const approvalOrigin = req.headers.host ? `http://${ req.headers.host }` : ORIGIN;
 	return json( res, 201, {
 		device_code: 'e2e-device-code',
 		user_code: 'WXYZ-2346',
-		verification_uri: `${ ORIGIN }/app/devices/approve`,
-		verification_uri_complete: `${ ORIGIN }/app/devices/approve?code=WXYZ-2346`,
+		verification_uri: `${ approvalOrigin }/app/devices/approve`,
+		verification_uri_complete: `${ approvalOrigin }/app/devices/approve?code=WXYZ-2346`,
 		expires_in: 600,
 		interval: 1,
 	} );
