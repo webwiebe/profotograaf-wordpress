@@ -1,9 +1,10 @@
 {
 	"fallback": "grid",
-	"drawn": [ "grid", "masonry", "slideshow" ],
+	"drawn": [ "grid", "masonry", "slideshow", "editorial" ],
 	"map": {
 		"grid": "grid",
 		"masonry": "masonry",
+		"editorial": "editorial",
 		"justified": "masonry",
 		"mosaic": "masonry",
 		"lighttable": "masonry",

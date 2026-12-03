@@ -12,7 +12,7 @@ const PLATFORM_TO_DRAWN: Record< string, string | undefined > = layoutMap.map;
 const DRAWN: string[] = layoutMap.drawn;
 
 export interface DrawnLayout {
-	/** grid, masonry or slideshow. */
+	/** grid, masonry, editorial or slideshow. */
 	layout: string;
 	/** False when the plugin does not know the platform layout and used the fallback. */
 	known: boolean;
@@ -43,6 +43,7 @@ function layoutNames(): Record< string, string > {
 	return {
 		grid: __( 'Grid', 'profotograaf' ),
 		masonry: __( 'Masonry', 'profotograaf' ),
+		editorial: __( 'Editorial', 'profotograaf' ),
 		slideshow: __( 'Slideshow', 'profotograaf' ),
 		justified: __( 'Justified', 'profotograaf' ),
 		mosaic: __( 'Mosaic', 'profotograaf' ),

@@ -44,7 +44,7 @@ it stays valid. For duotone the same stop is the value `none`.
 
 ## Platform layouts
 
-A gallery on Profotograaf can use any of 13 layouts, and embed.js draws three.
+A gallery on Profotograaf can use any of 13 layouts, and embed.js draws four.
 The table below (`includes/layout-map.json`, read by `Layout_Map` in PHP and
 imported by the block editor from `blocks/gallery/layout-map.ts`) says which
 one the site draws. It follows wiebe-xyz/professionals#2359.
@@ -52,6 +52,7 @@ one the site draws. It follows wiebe-xyz/professionals#2359.
 | Platform layout | Drawn as |
 |---|---|
 | masonry, justified, mosaic, lighttable | masonry |
+| editorial | editorial |
 | parallax, direct, cinema, filmstrip, slideout | slideshow |
 | flickr, instagram, duo, grid | grid |
 | anything else (a layout added later) | grid |
@@ -64,7 +65,11 @@ call. A gallery that is not in the index yet, or was stored before layouts were
 kept, renders as a grid and schedules one lookup. A layout set in the block or
 in the Galleries settings tab always wins.
 
-A gallery that maps to masonry (masonry, justified, mosaic, lighttable) behaves as masonry everywhere else too: the render sends no `data-ratio` and the editor hides the Photo shape control and draws the default shape in its sketch (`platformDefaults()` fills the resolved layout for the controls and the preview).
+A gallery that maps to masonry (masonry, justified, mosaic, lighttable) behaves as masonry everywhere else too: the render sends no `data-ratio` and the editor hides the Photo shape control and draws the default shape in its sketch (`platformDefaults()` fills the resolved layout for the controls and the preview). Editorial (staggered columns) does the same.
+
+## The gallery's own look
+
+The embed payload carries an optional `look`: the gallery's palette, a pinned light or dark scheme, corners and, for editorial, column width and gap. `Declarative_Theme` writes it into the server-drawn markup as embed.js does. `data-radius`, `data-gap*` and `data-columns*` on the host win. The gallery's fonts and cover are not drawn.
 
 The Layout control shows the same mapping as a hint while it is on the site
 default: "Parallax on Profotograaf, shown as Slideshow on your site". An
@@ -79,10 +84,10 @@ does not send it.
 
 | Option (block / shortcode) | Values | Default when unset | Plugin markup | CSS var (Reserved_Space) | embed.js |
 |---|---|---|---|---|---|
-| `layout` / `layout` | `grid`, `masonry`, `slideshow`; empty | site setting `default_layout`, itself empty by default (Profotograaf default): the gallery's platform layout mapped by `Layout_Map`, see "Platform layouts" | `data-layout` always written | picks the column defaults and tile shape | `pickLayout()`: attribute, else the gallery's platform layout, else `grid`. Platform layouts such as `parallax` or `instagram` fall back to `grid`, which is why the plugin sends the mapped layout |
-| `columns` / `columns` | 1 to 8 (embed accepts 1 to 12) | grid: `auto-fill` of 140px minimum tiles; masonry: 220px wide columns | `data-columns` | `--pf-ar` (columns x rows) | `--cols`; `grid-template-columns` or `column-count` |
+| `layout` / `layout` | `editorial`, `grid`, `masonry`, `slideshow`; empty | site setting `default_layout`, itself empty by default (Profotograaf default): the gallery's platform layout mapped by `Layout_Map`, see "Platform layouts" | `data-layout` always written | picks the column defaults and tile shape | `pickLayout()`: attribute, else the gallery's platform layout, else `grid`. Platform layouts such as `parallax` or `instagram` fall back to `grid`, which is why the plugin sends the mapped layout |
+| `columns` / `columns` | 1 to 8 (embed accepts 1 to 12) | grid: `auto-fill` of 140px minimum tiles; masonry: 220px wide columns; editorial: the gallery's column width, 280px (160px on phones) when it sets none | `data-columns` | `--pf-ar` (columns x rows) | `--cols`; `grid-template-columns` or `column-count` |
 | `columnsTablet` / `columns_tablet` | 1 to 8 | with columns set (block, shortcode or site): min(columns, 3), sent as `data-columns-tablet`. Without columns: embed.js default | `data-columns-tablet` | `--pf-ar-t`, the value sent | `--cols-tablet` in a container 900px wide and below |
-| `columnsMobile` / `columns_mobile` | 1 to 4 | with columns set: min(tablet, 2) for a grid, 1 for masonry, sent as `data-columns-mobile`. Without columns: embed.js default | `data-columns-mobile` | `--pf-ar-m`, the value sent | `--cols-mobile` at 600px and below |
+| `columnsMobile` / `columns_mobile` | 1 to 4 | with columns set: min(tablet, 2) for a grid and editorial, 1 for masonry, sent as `data-columns-mobile`. Without columns: embed.js default | `data-columns-mobile` | `--pf-ar-m`, the value sent | `--cols-mobile` at 600px and below |
 | `gap` / `gap` | 0 to 96 px | 8px | `data-gap` | ignored | `--gap`; a gap of 0 also sets `--radius:0` |
 | `ratio` / `ratio` | `original`, `1-1`, `4-3`, `3-2`, `16-9`, `3-4`, `2-3` | grid: square tiles; masonry: each photo's own shape; slideshow: 3:2 stage | `data-ratio`, `-` written as `:` | tile shape of the estimate; masonry always estimates 4:3 | `--ratio`, crops with `object-fit: cover`. Masonry gets no `data-ratio` at all (block, shortcode and the site-wide Photo shape are ignored for it), so embed.js sets no `--ratio` and keeps each photo's shape. `original` does not parse, so a grid stays square (professionals#2339). The block editor hides Original for the grid layout; a stored grid + original block keeps rendering, square |
 | `captions` / `captions` | `off`, `below`, `overlay` | `off` | `data-captions` | none | `figcaption.below` or `span.cap`; text is title and caption joined |

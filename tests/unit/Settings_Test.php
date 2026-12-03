@@ -309,7 +309,7 @@ class Settings_Test extends Wp_Test_Case {
 		$schema = $registered[2]['show_in_rest']['schema'];
 		$this->assertSame( 'object', $schema['type'] );
 		$this->assertSame( array_keys( Settings_Schema::entries() ), array_keys( $schema['properties'] ) );
-		$this->assertSame( array( '', 'grid', 'masonry', 'slideshow' ), $schema['properties']['default_layout']['enum'] );
+		$this->assertSame( array( '', 'editorial', 'grid', 'masonry', 'slideshow' ), $schema['properties']['default_layout']['enum'] );
 		$this->assertSame( 'boolean', $schema['properties']['leads_enabled']['type'] );
 	}
 

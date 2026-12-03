@@ -31,10 +31,11 @@ describe( 'countLabel', () => {
 } );
 
 describe( 'layouts', () => {
-	it( 'lists the site default first, then the own layout of the gallery, then the three layouts', () => {
+	it( 'lists the site default first, then the own layout of the gallery, then the four layouts', () => {
 		expect( layoutOptions().map( ( o ) => o.value ) ).toEqual( [
 			'',
 			'auto',
+			'editorial',
 			'grid',
 			'masonry',
 			'slideshow',

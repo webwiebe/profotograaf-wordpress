@@ -1,5 +1,5 @@
 import { __ } from '@wordpress/i18n';
-import { AUTO, type SiteDefaults } from './display-options';
+import { AUTO, keepsShape, type SiteDefaults } from './display-options';
 
 /**
  * The spacing and shape options of the block (#198): a gap per axis, corner
@@ -74,11 +74,11 @@ function drawn( attributes: { layout?: string; ratio?: string }, defaults: SiteD
 /**
  * Whether the block crops every photo square, the only shape embed.js draws a
  * circle for: a grid without a shape (its default crop is square) or the 1:1
- * shape in a grid or slideshow. Masonry keeps each photo's own shape.
+ * shape in a grid or slideshow. Masonry and editorial keep each photo's own shape.
  */
 export function isSquare( attributes: { layout?: string; ratio?: string }, defaults: SiteDefaults ): boolean {
 	const { layout, ratio } = drawn( attributes, defaults );
-	if ( layout === 'masonry' ) {
+	if ( keepsShape( layout ) ) {
 		return false;
 	}
 	return ratio === '1-1' || ( layout === 'grid' && ratio === '' );

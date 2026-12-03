@@ -140,6 +140,15 @@ class Gallery_Renderer_Test extends Gallery_Test_Case {
 		$this->assertStringContainsString( 'style="--pf-ar:12/9;--pf-ar-t:8/9;--pf-ar-m:4/9"', $html );
 	}
 
+	public function test_editorial_sends_no_ratio_and_two_phone_columns(): void {
+		$html = $this->renderer->render( array( 'id' => 'g-1', 'layout' => 'editorial', 'ratio' => '1-1', 'columns' => '4' ) );
+
+		$this->assertStringContainsString( 'data-layout="editorial"', $html );
+		$this->assertStringNotContainsString( 'data-ratio', $html );
+		$this->assertStringContainsString( 'data-columns-tablet="3"', $html );
+		$this->assertStringContainsString( 'data-columns-mobile="2"', $html );
+	}
+
 	public function test_masonry_sends_no_ratio_from_the_site_setting_or_the_shortcode(): void {
 		$this->options['profotograaf_settings'] = array( 'gallery_ratio' => '1-1', 'default_layout' => 'masonry' );
 

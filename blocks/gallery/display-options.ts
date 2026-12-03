@@ -163,7 +163,7 @@ function sortOptions(): ChoiceOption[] {
 const TABLET_COLUMNS = 3;
 
 /** The most columns on a phone when only the desktop columns are set. */
-const PHONE_COLUMNS: Record< string, number > = { grid: 2, masonry: 1 };
+const PHONE_COLUMNS: Record< string, number > = { grid: 2, masonry: 1, editorial: 2 };
 const DEFAULT_PHONE_COLUMNS = 2;
 
 /**
@@ -186,6 +186,11 @@ export function effectiveColumns(
 	const phoneCap = PHONE_COLUMNS[ resolved ] ?? DEFAULT_PHONE_COLUMNS;
 	const mobile = firstSet( attributes.columnsMobile, defaults.columnsMobile ) || ( canStep ? Math.min( tablet, phoneCap ) : 0 );
 	return { tablet: tablet ? String( tablet ) : '', mobile: mobile ? String( mobile ) : '' };
+}
+
+/** Whether a layout keeps each photo's own shape, as Layout_Map::keeps_shape says. */
+export function keepsShape( layout: string ): boolean {
+	return layout === 'masonry' || layout === 'editorial';
 }
 
 /** The first of two stored strings that holds a column count, else 0. */
@@ -217,14 +222,17 @@ export function displayControls(
 		attributes.layout ?? ''
 	);
 	const layout = ownValue( attributes.layout ) || defaults.layout || 'grid';
-	// A fixed shape contradicts masonry: the control gives way to a hint.
+	// A fixed shape contradicts masonry and editorial: the control gives way to a hint.
 	const shape: DisplayControl =
-		layout === 'masonry'
+		keepsShape( layout )
 			? {
 					attribute: 'ratio',
 					label: __( 'Photo shape', 'profotograaf' ),
 					kind: 'note',
-					help: __( "Masonry keeps each photo's own shape.", 'profotograaf' ),
+					help:
+						layout === 'editorial'
+							? __( "Editorial keeps each photo's own shape.", 'profotograaf' )
+							: __( "Masonry keeps each photo's own shape.", 'profotograaf' ),
 			  }
 			: { attribute: 'ratio', label: __( 'Photo shape', 'profotograaf' ), kind: 'select', options: ratioOptions( layout, attributes.ratio ?? '' ), order: 'aspect ratios, landscape to portrait' };
 	return [
@@ -318,9 +326,9 @@ export function previewLayout(
 	const columns = Number( pick( attributes.columns, defaults.columns ) ) || 3;
 	const gapValue = pick( attributes.gap, defaults.gap );
 	const gap = gapValue === '' || ! Number.isFinite( Number( gapValue ) ) ? 8 : Number( gapValue );
-	// Masonry ignores the photo shape, so the sketch draws the default shape.
-	const masonry = ( ownValue( attributes.layout ) || defaults.layout ) === 'masonry';
-	return { columns, gap, ratio: cssRatio( masonry ? '' : pick( attributes.ratio, defaults.ratio ) ) };
+	// Masonry and editorial ignore the photo shape, so the sketch draws the default shape.
+	const ownShape = keepsShape( ownValue( attributes.layout ) || defaults.layout );
+	return { columns, gap, ratio: cssRatio( ownShape ? '' : pick( attributes.ratio, defaults.ratio ) ) };
 }
 
 /**
