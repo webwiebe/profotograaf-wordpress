@@ -26,15 +26,23 @@ allowBuilds:
 # markdown-it (under markdownlint-cli), zod (under chromium-bidi) and undici
 # (under jsdom). Each stays inside its current major. Drop an entry once the
 # toolchain resolves a patched release itself.
+# GHSA-ghv9-86vm-4v8m (cross-spawn), GHSA-37g9-w4hg-h9qr (ws, both majors) and
+# the http-proxy-middleware Upgrade crash sit under webpack-cli, its dev server
+# and its bundle analyzer in @wordpress/scripts. Each stays inside its major.
+# Drop an entry once the toolchain resolves a patched release itself.
 overrides:
   body-parser: "^1.20.9"
+  cross-spawn@7: "^7.1.0"
   follow-redirects: "^1.16.1"
+  http-proxy-middleware@4: "^4.2.2"
   launch-editor: "^2.14.2"
   markdown-it: "^14.3.3"
   serialize-javascript: ">=7.0.3"
   source-map-js: ">=1.2.2"
   undici: "^8.12.2"
   vite: "^8.3.3"
+  ws@7: "^7.5.14"
+  ws@8: "^8.23.0"
   zod: "^4.6.6"
 
 # GHSA-vfj7-8cjw-p6xm: braces (<=3.0.3) stack exhaustion on deeply nested glob
