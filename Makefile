@@ -1,7 +1,9 @@
 # Everything runs in Docker or with the Node on your PATH.
 PHP_IMAGE ?= php:8.3-cli
 DOCKER_RUN = docker run --rm -v "$(CURDIR)":/app -w /app
-WP_CLI_IMAGE ?= wordpress:cli-php8.3
+# Pinned: the catalogues in languages/ are the output of this WP-CLI version, and
+# the floating tag moved to 3.x, which writes another order.
+WP_CLI_IMAGE ?= wordpress:cli-2.12.0-php8.3
 # PHP with pcov, for coverage. Built once from tests/php.Dockerfile.
 PHP_COV_IMAGE ?= profotograaf-php-cov
 PNPM = . scripts/use-pnpm.sh &&
