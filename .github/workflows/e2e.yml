@@ -104,8 +104,10 @@ jobs:
         run: |
           # shellcheck disable=SC2086
           pnpm exec playwright test $SPECS
+      # Also after a green run in which a spec passed only on retry: the trace of
+      # the failed attempt is the evidence for the cause.
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: failure() || hashFiles('test-results/**/trace.zip') != ''
         with:
           name: e2e-${{ matrix.wp }}
           path: |
@@ -149,8 +151,10 @@ jobs:
       # Converts the site to a network, creates two subsites and network-activates the plugin.
       - run: tests/e2e/multisite.sh
       - run: pnpm exec playwright test tests/e2e/multisite.spec.js
+      # Also after a green run in which a spec passed only on retry: the trace of
+      # the failed attempt is the evidence for the cause.
       - uses: actions/upload-artifact@v7
-        if: failure()
+        if: failure() || hashFiles('test-results/**/trace.zip') != ''
         with:
           name: e2e-multisite
           path: |
