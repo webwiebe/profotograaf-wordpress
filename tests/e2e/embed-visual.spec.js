@@ -10,6 +10,7 @@
 // CONTRIBUTING.md.
 const { test, expect } = require( '@playwright/test' );
 const { publishPost, shortcode, openEmbed, expectTiles } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 
 const PER_PAGE = 16;
 const SIZES = { mobile: 390, desktop: 1440 };
@@ -44,7 +45,7 @@ test.describe( 'gallery snapshots with the real script', () => {
 					)
 				);
 				await expect( host ).toHaveScreenshot( `${ layout }-${ size }.png` );
-				await context.close();
+				await closeEmbed( context );
 			} );
 		}
 	}
