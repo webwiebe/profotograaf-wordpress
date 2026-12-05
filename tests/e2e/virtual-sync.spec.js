@@ -9,6 +9,7 @@ const { execFileSync } = require( 'node:child_process' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock, MOCK } = require( './helpers' );
+const { connect, leaveDisconnected } = require( './connect' );
 
 const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
 const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
@@ -125,15 +126,11 @@ test.describe( 'Virtual attachment sync from the change feed', () => {
 	/** @type {Record<string, number>} */
 	let made = {};
 
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		await mock( '/__reset' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 
 		wp( 'option', 'update', 'profotograaf_settings', JSON.stringify( { media_source: true, virtual_attachments: true } ), '--format=json' );
@@ -148,8 +145,7 @@ test.describe( 'Virtual attachment sync from the change feed', () => {
 		await control( '/__reset', 'POST' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 
