@@ -31,9 +31,9 @@ defined( 'ABSPATH' ) || exit;
  *   last gallery list, whichever is known. When neither is known it is
  *   DEFAULT_ROWS rows. Capped at MAX_ROWS, because the page below a taller
  *   gallery is out of view anyway.
- * - Tile shape: data-ratio, which masonry ignores because a fixed shape
- *   contradicts it (Gallery_Renderer sends none). Without one (empty or `original`) a grid draws
- *   square tiles and a masonry gallery of mixed photos is estimated at 4:3,
+ * - Tile shape: data-ratio, which masonry and editorial ignore because a fixed
+ *   shape contradicts them (Gallery_Renderer sends none). Without one (empty or `original`) a grid draws
+ *   square tiles and a masonry or editorial gallery of mixed photos is estimated at 4:3,
  *   a little flatter than a mix of portrait and landscape photos, so the
  *   estimate errs short. A slideshow is one 3:2 tile.
  * - Gap: ignored. A pixel gap cannot be mixed into a ratio, and it only makes
@@ -111,6 +111,7 @@ final class Reserved_Space {
 	private const COLUMNS = array(
 		'grid'      => array( 4, 3, 2 ),
 		'masonry'   => array( 3, 2, 1 ),
+		'editorial' => array( 3, 2, 2 ),
 		'slideshow' => array( 1, 1, 1 ),
 	);
 
@@ -178,12 +179,12 @@ final class Reserved_Space {
 	 * The inline style that holds space for the gallery until it is drawn: the
 	 * three ratios that rule() applies.
 	 *
-	 * @param string               $layout Layout: grid, masonry or slideshow.
+	 * @param string               $layout Layout: grid, masonry, editorial or slideshow.
 	 * @param array<string,string> $data   Display option data attributes, as written on the host.
 	 * @param int|null             $count  Photo count of the gallery, when known.
 	 */
 	public static function style( string $layout = 'grid', array $data = array(), ?int $count = null ): string {
-		$shape   = self::shape( $layout, 'masonry' === $layout ? '' : ( $data['data-ratio'] ?? '' ) );
+		$shape   = self::shape( $layout, Layout_Map::keeps_shape( $layout ) ? '' : ( $data['data-ratio'] ?? '' ) );
 		$columns = self::columns( $layout, $data );
 		$shown   = self::shown( $data['data-per-page'] ?? '', $count );
 		$styles  = array();
@@ -246,7 +247,7 @@ final class Reserved_Space {
 		if ( 'slideshow' === $layout ) {
 			return array( 3.0, 2.0 );
 		}
-		return 'masonry' === $layout ? array( (float) self::MASONRY_SHAPE[0], (float) self::MASONRY_SHAPE[1] ) : array( 1.0, 1.0 );
+		return Layout_Map::keeps_shape( $layout ) ? array( (float) self::MASONRY_SHAPE[0], (float) self::MASONRY_SHAPE[1] ) : array( 1.0, 1.0 );
 	}
 
 	/**

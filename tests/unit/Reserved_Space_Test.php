@@ -119,6 +119,10 @@ class Reserved_Space_Test extends TestCase {
 		$this->assertSame( array( '12/9', '8/9', '4/9' ), $this->ratios( Reserved_Space::style( 'masonry', array( 'data-ratio' => '1:1' ) ) ) );
 	}
 
+	public function test_editorial_keeps_the_photo_shape_and_two_columns_on_a_phone(): void {
+		$this->assertSame( array( '12/9', '8/9', '8/9' ), $this->ratios( Reserved_Space::style( 'editorial', array( 'data-ratio' => '1:1' ) ) ) );
+	}
+
 	public function test_a_slideshow_is_one_tile(): void {
 		$data = array(
 			'data-columns'  => '4',

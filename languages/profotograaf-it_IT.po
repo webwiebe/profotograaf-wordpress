@@ -454,98 +454,95 @@ msgstr "Il percorso del portale clienti sul tuo indirizzo Profotograaf, usato da
 msgid "Default gallery layout"
 msgstr "Layout predefinito della galleria"
 
-#: includes/class-builder-gallery.php:68
-#: includes/class-settings-schema.php:133
+#: includes/class-layout-map.php:65
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:1
 #: build/gallery/index.js:3
 msgid "Grid"
 msgstr "Griglia"
 
-#: includes/class-builder-gallery.php:69
-#: includes/class-settings-schema.php:134
+#: includes/class-layout-map.php:66
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:1
 #: build/gallery/index.js:3
 msgid "Masonry"
 msgstr "Masonry"
 
-#: includes/class-builder-gallery.php:70
-#: includes/class-settings-schema.php:135
+#: includes/class-layout-map.php:67
 #: build/gallery/index.js:1
 #: build/gallery/index.js:3
 msgid "Slideshow"
 msgstr "Presentazione"
 
-#: includes/class-settings-schema.php:142
+#: includes/class-settings-schema.php:137
 msgid "Collect enquiries"
 msgstr "Raccogli le richieste"
 
-#: includes/class-settings-schema.php:143
+#: includes/class-settings-schema.php:138
 msgid "Listen for submissions of supported form plugins. Each form still has its own switch on the enquiry forms screen."
 msgstr "Ascolta gli invii dei plugin di moduli supportati. Ogni modulo ha comunque il proprio interruttore nella schermata dei moduli di richiesta."
 
-#: includes/class-settings-schema.php:149
+#: includes/class-settings-schema.php:144
 msgid "Failure alerts go to"
 msgstr "Gli avvisi di errore vanno a"
 
-#: includes/class-settings-schema.php:150
+#: includes/class-settings-schema.php:145
 msgid "Receives one email, without personal data, when an enquiry cannot be delivered or is dropped. Leave empty to use the site admin email address."
 msgstr "Riceve un'email, senza dati personali, quando una richiesta non può essere consegnata o viene scartata. Lascia vuoto per usare l'indirizzo email dell'amministratore del sito."
 
-#: includes/class-settings-schema.php:157
+#: includes/class-settings-schema.php:152
 msgid "Mail undeliverable enquiries to"
 msgstr "Invia per email le richieste non consegnabili a"
 
-#: includes/class-settings-schema.php:158
+#: includes/class-settings-schema.php:153
 msgid "When an enquiry cannot be delivered to Profotograaf, send it by email to this address instead. The email contains the enquiry. Until you save a choice this is the site admin email address. Save it empty to turn this off."
 msgstr "Quando una richiesta non può essere consegnata a Profotograaf, viene inviata per email a questo indirizzo. L'email contiene la richiesta. Finché non salvi una scelta, è l'indirizzo email dell'amministratore del sito. Salvalo vuoto per disattivare."
 
-#: includes/class-settings-schema.php:167
+#: includes/class-settings-schema.php:162
 msgid "Keep undeliverable enquiries for (days)"
 msgstr "Conserva le richieste non consegnabili per (giorni)"
 
-#: includes/class-settings-schema.php:168
+#: includes/class-settings-schema.php:163
 msgid "Enquiries that could not be delivered stay in the database until you export them or this many days have passed, from 1 to 90. You get an email before they are removed."
 msgstr "Le richieste che non è stato possibile consegnare restano nel database finché non le esporti o finché non trascorre questo numero di giorni, da 1 a 90. Ricevi un'email prima che vengano rimosse."
 
-#: includes/class-settings-schema.php:193
+#: includes/class-settings-schema.php:188
 msgid "Share anonymous usage data"
 msgstr "Condividi dati di utilizzo anonimi"
 
-#: includes/class-settings-schema.php:194
+#: includes/class-settings-schema.php:189
 msgid "Help improve Profotograaf by sharing anonymous usage and error data. This is optional and you can turn it off at any time. No personal information is collected. Turning it off stops sending at once and deletes data that is waiting to be sent."
 msgstr "Aiuta a migliorare Profotograaf condividendo dati anonimi di utilizzo e di errori. È facoltativo e puoi disattivarlo in qualsiasi momento. Non vengono raccolte informazioni personali. Disattivandolo, l'invio si interrompe subito e i dati in attesa di invio vengono eliminati."
 
-#: includes/class-settings-schema.php:197
+#: includes/class-settings-schema.php:192
 #: includes/modules/class-telemetry-consent.php:109
 msgid "What is shared"
 msgstr "Cosa viene condiviso"
 
-#: includes/class-settings-schema.php:204
+#: includes/class-settings-schema.php:199
 msgid "Keep my data when the plugin is deleted"
 msgstr "Conserva i miei dati quando il plugin viene eliminato"
 
-#: includes/class-settings-schema.php:205
+#: includes/class-settings-schema.php:200
 msgid "Leave the settings and the connection in the database when you delete the plugin, for example to reinstall it later."
 msgstr "Lascia le impostazioni e la connessione nel database quando elimini il plugin, ad esempio per reinstallarlo più tardi."
 
 #: includes/class-gallery-look.php:150
-#: includes/class-settings-schema.php:132
-#: includes/class-settings-schema.php:219
+#: includes/class-settings-schema.php:131
+#: includes/class-settings-schema.php:214
 msgid "Profotograaf default"
 msgstr "Predefinito di Profotograaf"
 
-#: includes/class-builder-gallery.php:84
-#: includes/class-settings-schema.php:221
+#: includes/class-builder-gallery.php:81
+#: includes/class-settings-schema.php:216
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:8
 #: build/gallery/index.js:3
 msgid "On"
 msgstr "Attivo"
 
-#: includes/class-builder-gallery.php:85
-#: includes/class-settings-schema.php:222
+#: includes/class-builder-gallery.php:82
+#: includes/class-settings-schema.php:217
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:8
 #: build/gallery/index.js:3
@@ -553,168 +550,168 @@ msgid "Off"
 msgstr "Disattivo"
 
 #: includes/class-settings-schema.php:78
-#: includes/class-settings-schema.php:224
+#: includes/class-settings-schema.php:219
 msgid "A block or shortcode can set its own. Leave empty for the Profotograaf default."
 msgstr "Un blocco o uno shortcode può impostare il proprio valore. Lascia vuoto per il predefinito di Profotograaf."
 
-#: includes/class-builder-gallery.php:118
-#: includes/class-settings-schema.php:233
+#: includes/class-builder-gallery.php:115
+#: includes/class-settings-schema.php:228
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:3
 msgid "Columns"
 msgstr "Colonne"
 
-#: includes/class-settings-schema.php:234
+#: includes/class-settings-schema.php:229
 msgid "Columns on wide screens, from 1 to 8."
 msgstr "Colonne sugli schermi ampi, da 1 a 8."
 
-#: includes/class-builder-gallery.php:113
-#: includes/class-settings-schema.php:242
+#: includes/class-builder-gallery.php:110
+#: includes/class-settings-schema.php:237
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Columns on tablets"
 msgstr "Colonne sui tablet"
 
-#: includes/class-settings-schema.php:243
+#: includes/class-settings-schema.php:238
 msgid "Columns on medium screens, from 1 to 8."
 msgstr "Colonne sugli schermi medi, da 1 a 8."
 
-#: includes/class-builder-gallery.php:116
-#: includes/class-settings-schema.php:251
+#: includes/class-builder-gallery.php:113
+#: includes/class-settings-schema.php:246
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Columns on phones"
 msgstr "Colonne sugli smartphone"
 
-#: includes/class-settings-schema.php:252
+#: includes/class-settings-schema.php:247
 msgid "Columns on narrow screens, from 1 to 4."
 msgstr "Colonne sugli schermi stretti, da 1 a 4."
 
-#: includes/class-settings-schema.php:260
+#: includes/class-settings-schema.php:255
 msgid "Gap between photos (pixels)"
 msgstr "Spazio tra le foto (pixel)"
 
-#: includes/class-settings-schema.php:261
+#: includes/class-settings-schema.php:256
 msgid "Space between photos, from 0 to 96 pixels."
 msgstr "Spazio tra le foto, da 0 a 96 pixel."
 
-#: includes/class-settings-schema.php:267
+#: includes/class-settings-schema.php:262
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:3
 msgid "Photo shape"
 msgstr "Forma delle foto"
 
-#: includes/class-settings-schema.php:270
+#: includes/class-settings-schema.php:265
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:3
 msgid "Original"
 msgstr "Originale"
 
-#: includes/class-settings-schema.php:271
+#: includes/class-settings-schema.php:266
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:3
 msgid "Square (1:1)"
 msgstr "Quadrata (1:1)"
 
-#: includes/class-settings-schema.php:283
+#: includes/class-settings-schema.php:278
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:3
 msgid "Captions"
 msgstr "Didascalie"
 
-#: includes/class-settings-schema.php:284
+#: includes/class-settings-schema.php:279
 msgid "Whether photo captions show and where."
 msgstr "Se mostrare le didascalie delle foto e dove."
 
-#: includes/class-settings-schema.php:286
+#: includes/class-settings-schema.php:281
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:3
 msgid "Hidden"
 msgstr "Nascoste"
 
-#: includes/class-settings-schema.php:287
+#: includes/class-settings-schema.php:282
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:3
 msgid "Below the photo"
 msgstr "Sotto la foto"
 
-#: includes/class-settings-schema.php:288
+#: includes/class-settings-schema.php:283
 #: build/full-page-gallery/index.js:4
 #: build/full-page-gallery/index.js:5
 #: build/gallery/index.js:3
 msgid "On top of the photo"
 msgstr "Sopra la foto"
 
-#: includes/class-settings-schema.php:295
+#: includes/class-settings-schema.php:290
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Sort order"
 msgstr "Ordinamento"
 
-#: includes/class-settings-schema.php:296
+#: includes/class-settings-schema.php:291
 msgid "The order of the photos."
 msgstr "L'ordine delle foto."
 
-#: includes/class-settings-schema.php:298
+#: includes/class-settings-schema.php:293
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Newest first"
 msgstr "Prima le più recenti"
 
-#: includes/class-settings-schema.php:299
+#: includes/class-settings-schema.php:294
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Oldest first"
 msgstr "Prima le più vecchie"
 
-#: includes/class-settings-schema.php:300
+#: includes/class-settings-schema.php:295
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "By file name"
 msgstr "Per nome del file"
 
-#: includes/class-settings-schema.php:301
+#: includes/class-settings-schema.php:296
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Random"
 msgstr "Casuale"
 
-#: includes/class-settings-schema.php:310
+#: includes/class-settings-schema.php:305
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Photos per page"
 msgstr "Foto per pagina"
 
-#: includes/class-settings-schema.php:311
+#: includes/class-settings-schema.php:306
 msgid "Show this many photos at first, from 1 to 200. Leave empty to show all of them."
 msgstr "Mostra inizialmente questo numero di foto, da 1 a 200. Lascia vuoto per mostrarle tutte."
 
-#: includes/class-settings-schema.php:317
+#: includes/class-settings-schema.php:312
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Load more button"
 msgstr "Pulsante Carica altre"
 
-#: includes/class-settings-schema.php:318
+#: includes/class-settings-schema.php:313
 msgid "Add a button that shows the next photos when \"Photos per page\" is set."
 msgstr "Aggiunge un pulsante che mostra le foto successive quando \"Foto per pagina\" è impostato."
 
 #: includes/class-divi-gallery-module.php:81
 #: includes/class-elementor-gallery-widget.php:138
-#: includes/class-settings-schema.php:325
+#: includes/class-settings-schema.php:320
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Lightbox"
 msgstr "Lightbox"
 
-#: includes/class-settings-schema.php:326
+#: includes/class-settings-schema.php:321
 msgid "Open a photo in a larger view when a visitor clicks it."
 msgstr "Apre una foto in una vista più grande quando un visitatore ci clicca."
 
@@ -1412,8 +1409,8 @@ msgstr[0] "%d foto"
 msgstr[1] "%d foto"
 
 #: includes/class-builder-gallery.php:66
-#: includes/class-builder-gallery.php:83
-#: includes/class-builder-gallery.php:99
+#: includes/class-builder-gallery.php:80
+#: includes/class-builder-gallery.php:96
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:1
 #: build/gallery/index.js:3
@@ -1642,27 +1639,27 @@ msgstr "Sito"
 msgid "Failed enquiries"
 msgstr "Richieste non consegnate"
 
-#: includes/class-settings-schema.php:333
+#: includes/class-settings-schema.php:328
 msgid "Duotone colours"
 msgstr "Colori bicromia"
 
-#: includes/class-settings-schema.php:334
+#: includes/class-settings-schema.php:329
 msgid "Tint every photo with two colours, the shadow and the highlight, as two hex codes separated by a comma, for example #1a1a2e,#f5c542. A block can choose its own duotone. Leave empty for the original colours."
 msgstr "Colora ogni foto con due colori, l'ombra e la luce, come due codici esadecimali separati da una virgola, ad esempio #1a1a2e,#f5c542. Un blocco può scegliere la propria bicromia. Lascia vuoto per i colori originali."
 
-#: includes/class-settings-schema.php:341
+#: includes/class-settings-schema.php:336
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Link photos to"
 msgstr "Collega le foto a"
 
-#: includes/class-settings-schema.php:344
+#: includes/class-settings-schema.php:339
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Nothing"
 msgstr "Niente"
 
-#: includes/class-settings-schema.php:345
+#: includes/class-settings-schema.php:340
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "The photo page on Profotograaf"
@@ -1890,29 +1887,29 @@ msgctxt "block variation keyword"
 msgid "slider"
 msgstr "slider"
 
-#: includes/class-settings-schema.php:342
+#: includes/class-settings-schema.php:337
 msgid "What a click on a photo does. This applies only when the lightbox is off, because an open lightbox handles the click itself."
 msgstr "Cosa succede con un clic su una foto. Vale solo quando la lightbox è disattivata, perché una lightbox aperta gestisce il clic da sola."
 
-#: includes/class-settings-schema.php:346
+#: includes/class-settings-schema.php:341
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Your photographer site"
 msgstr "Il tuo sito da fotografo"
 
-#: includes/class-settings-schema.php:347
+#: includes/class-settings-schema.php:342
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "The original photo file"
 msgstr "Il file originale della foto"
 
-#: includes/class-settings-schema.php:354
+#: includes/class-settings-schema.php:349
 #: build/full-page-gallery/index.js:4
 #: build/gallery/index.js:3
 msgid "Open photo links in a new tab"
 msgstr "Apri i link delle foto in una nuova scheda"
 
-#: includes/class-settings-schema.php:355
+#: includes/class-settings-schema.php:350
 msgid "Whether a photo link opens in a new browser tab. This applies only when the lightbox is off and photos link somewhere."
 msgstr "Se il link di una foto si apre in una nuova scheda del browser. Vale solo quando la lightbox è disattivata e le foto rimandano a un link."
 
@@ -2241,7 +2238,7 @@ msgstr "Le foto potrebbero essere ancora in elaborazione, oppure la galleria con
 msgid "Original (not drawn in a grid yet)"
 msgstr "Originale (non ancora disegnata in una griglia)"
 
-#: includes/class-settings-schema.php:268
+#: includes/class-settings-schema.php:263
 msgid "Crop every photo in a grid or slideshow to one aspect ratio, or keep each photo as shot. Masonry always keeps each photo's own shape."
 msgstr "Ritaglia ogni foto in una griglia o presentazione a un unico rapporto d'aspetto, oppure mantieni ogni foto come è stata scattata. Il masonry mantiene sempre la forma propria di ogni foto."
 
@@ -2249,10 +2246,6 @@ msgstr "Ritaglia ogni foto in una griglia o presentazione a un unico rapporto d'
 #: build/gallery/index.js:3
 msgid "Masonry keeps each photo's own shape."
 msgstr "Il masonry mantiene la forma propria di ogni foto."
-
-#: includes/class-settings-schema.php:130
-msgid "Used when a gallery block or shortcode does not choose a layout. Profotograaf default shows each gallery in the closest layout your site can draw: grid, masonry or slideshow."
-msgstr "Usato quando un blocco galleria o uno shortcode non sceglie un layout. Il predefinito di Profotograaf mostra ogni galleria nel layout più vicino che il tuo sito può disegnare: griglia, masonry o presentazione."
 
 #: build/gallery/index.js:3
 msgid "Justified"
@@ -3020,7 +3013,10 @@ msgstr "Mostra il contenuto della pagina senza l'header e il footer del sito, pe
 msgid "Calm"
 msgstr "Calmo"
 
+#: includes/class-layout-map.php:64
 #: build/full-page-gallery/index.js:4
+#: build/gallery/index.js:1
+#: build/gallery/index.js:3
 msgid "Editorial"
 msgstr "Editoriale"
 
@@ -3254,19 +3250,19 @@ msgstr[1] "%d foto mantenute su Profotograaf."
 msgid "Copies your Media Library images to your Profotograaf account."
 msgstr "Copia le immagini della tua Libreria media nel tuo account Profotograaf."
 
-#: includes/class-settings-schema.php:175
+#: includes/class-settings-schema.php:170
 msgid "Copies your Media Library images to your Profotograaf account. Off by default. Nothing is sent before you switch it on."
 msgstr "Copia le immagini della tua Libreria media nel tuo account Profotograaf. Disattivato per impostazione predefinita. Non viene inviato nulla prima che tu lo attivi."
 
-#: includes/class-settings-schema.php:184
+#: includes/class-settings-schema.php:179
 msgid "Files used on the site (recommended)"
 msgstr "File usati sul sito (consigliato)"
 
-#: includes/class-settings-schema.php:185
+#: includes/class-settings-schema.php:180
 msgid "Every file in the Media Library"
 msgstr "Tutti i file della Libreria media"
 
-#: includes/class-settings-schema.php:186
+#: includes/class-settings-schema.php:181
 msgid "Only the files I mark"
 msgstr "Solo i file che contrassegno"
 
@@ -3976,11 +3972,11 @@ msgstr "Copia non confermata"
 msgid "Marked for copying"
 msgstr "Contrassegnato per la copia"
 
-#: includes/class-settings-schema.php:174
+#: includes/class-settings-schema.php:169
 msgid "Copy the Media Library to Profotograaf"
 msgstr "Copia la Libreria media su Profotograaf"
 
-#: includes/class-settings-schema.php:181
+#: includes/class-settings-schema.php:176
 msgid "What to copy"
 msgstr "Cosa copiare"
 
@@ -4529,7 +4525,7 @@ msgstr "I file vanno in gallerie private del tuo account Profotograaf, una al me
 msgid "Its location data cannot be removed, so it is not copied."
 msgstr "I suoi dati di posizione non possono essere rimossi, quindi non viene copiato."
 
-#: includes/class-settings-schema.php:182
+#: includes/class-settings-schema.php:177
 msgid "Files used on the site are the ones in a published post or page, as featured image or in an image or gallery block, plus the files you mark. JPEG, PNG, WebP and GIF images are copied, without their GPS position. Other types are left out. Photos imported from Profotograaf are skipped."
 msgstr "I file usati nel sito sono quelli di un articolo o di una pagina pubblicati, come immagine in evidenza o in un blocco immagine o galleria, più i file che contrassegni. Vengono copiate le immagini JPEG, PNG, WebP e GIF, senza la loro posizione GPS. Gli altri tipi restano esclusi. Le foto importate da Profotograaf vengono saltate."
 
@@ -4640,3 +4636,32 @@ msgstr "Racconta la storia della giornata in poche righe. Scegli la galleria del
 #: includes/trait-connection-token-seal.php:33
 msgid "The saved connection could not be read because the site keys in wp-config.php changed. Connect again."
 msgstr "Non è stato possibile leggere la connessione salvata perché le chiavi del sito in wp-config.php sono cambiate. Connetti di nuovo."
+
+#: includes/class-settings-schema.php:130
+msgid "Used when a gallery block or shortcode does not choose a layout. Profotograaf default shows each gallery in the closest layout your site can draw: grid, masonry, editorial or slideshow."
+msgstr "Usato quando un blocco galleria o uno shortcode non sceglie un layout. Il predefinito di Profotograaf mostra ogni galleria nel layout più vicino che il tuo sito può disegnare: griglia, masonry, editoriale o presentazione."
+
+#: build/full-page-gallery/index.js:4
+#: build/gallery/index.js:3
+msgid "Editorial keeps each photo's own shape."
+msgstr "Il layout editoriale mantiene la forma propria di ogni foto."
+
+#: blocks/gallery/block.json
+msgctxt "block variation title"
+msgid "Profotograaf editorial gallery"
+msgstr "Galleria editoriale Profotograaf"
+
+#: blocks/gallery/block.json
+msgctxt "block variation description"
+msgid "Show a Profotograaf gallery in staggered editorial columns."
+msgstr "Mostra una galleria Profotograaf in colonne editoriali sfalsate."
+
+#: blocks/gallery/block.json
+msgctxt "block variation keyword"
+msgid "editorial"
+msgstr "editoriale"
+
+#: blocks/gallery/block.json
+msgctxt "block variation keyword"
+msgid "columns"
+msgstr "colonne"

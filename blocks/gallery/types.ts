@@ -43,7 +43,7 @@ export type GalleryAttributes = {
 	galleryId: string;
 	galleryTitle: string;
 	galleryUrl: string;
-	layout: '' | 'auto' | 'grid' | 'masonry' | 'slideshow';
+	layout: '' | 'auto' | 'grid' | 'masonry' | 'slideshow' | 'editorial';
 	imageText: ImageText[];
 } & DisplayAttributes &
 	LookAttributes &
