@@ -24,6 +24,28 @@ function mediaSource( on ) {
 	wp( 'option', 'update', 'profotograaf_settings', JSON.stringify( { media_source: on } ), '--format=json' );
 }
 
+/** The first imported copy: the attachment that the origin and sync tests work on. */
+function importedId() {
+	return wp( 'post', 'list', '--post_type=attachment', '--meta_key=_profotograaf_photo_id', '--field=ID' ).split( /\s+/ )[ 0 ];
+}
+
+/**
+ * Switches the media source on and flags the first imported copy as removed on the
+ * platform, as the poll would. One wp-cli call, because each starts a container.
+ *
+ * @param {string} extra More PHP to run in the same call.
+ * @return {string} The attachment id.
+ */
+function flagMissingCopy( extra = '' ) {
+	return wp(
+		'eval',
+		"update_option( 'profotograaf_settings', array( 'media_source' => true ) );" +
+			" $id = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'any', 'numberposts' => 1, 'meta_key' => '_profotograaf_photo_id', 'fields' => 'ids' ) )[0];" +
+			" update_post_meta( $id, '_profotograaf_sync_state', 'missing' ); update_post_meta( $id, '_profotograaf_sync_reason', 'deleted' );" +
+			` ${ extra } echo $id;`
+	);
+}
+
 /** Removes the imported photos and the stored catalogue, so the spec can run again. */
 function cleanUp() {
 	const ids = wp( 'post', 'list', '--post_type=attachment', '--post_status=any', '--field=ID' );
@@ -130,7 +152,8 @@ test.describe( 'Media > Import from Profotograaf', () => {
 				{ timeout: 90_000 }
 			);
 		let loaded = gridLoaded();
-		await page.goto( '/wp-admin/upload.php' );
+		// WordPress saves the last view mode per user, so name the grid.
+		await page.goto( '/wp-admin/upload.php?mode=grid' );
 		await loaded;
 		const attachments = page.locator( '.attachments .attachment' );
 		await expect( attachments ).toHaveCount( 3 );
@@ -139,10 +162,10 @@ test.describe( 'Media > Import from Profotograaf', () => {
 		await loaded;
 		await expect( attachments ).toHaveCount( 2 );
 	} );
+
 	test( 'shows the origin of an imported photo and re-imports it in place', async ( { page } ) => {
 		mediaSource( true );
-		const ids = wp( 'post', 'list', '--post_type=attachment', '--meta_key=_profotograaf_photo_id', '--field=ID' ).split( /\s+/ );
-		const id = ids[ 0 ];
+		const id = importedId();
 		const plain = wp( 'post', 'list', '--post_type=attachment', '--title=Plain upload', '--field=ID' );
 		wp( 'post', 'meta', 'update', id, '_profotograaf_version', 'stale-version' );
 		await login( page );
@@ -167,16 +190,20 @@ test.describe( 'Media > Import from Profotograaf', () => {
 		await page.reload();
 		await page.getByRole( 'button', { name: 'Re-import' } ).click();
 		await expect( page.locator( '.profotograaf-reimport__status' ) ).toContainText( 'no longer available on Profotograaf', { timeout: 30_000 } );
+	} );
 
-		// Flag the copy as the poll would. The details say so in words and offer Keep and Remove, not Re-import.
+	test( 'flags a photo removed on Profotograaf, which Keep and Watch again then change', async ( { page } ) => {
+		// The sync counts feed the notice in the library list.
+		const id = flagMissingCopy( "update_option( 'profotograaf_sync_counts', array( 'changed' => 0, 'missing' => 1, 'conflict' => 0 ) );" );
 		const state = () => wp( 'eval', `echo get_post_meta( ${ id }, '_profotograaf_sync_state', true );` );
-		wp( 'eval', `update_post_meta( ${ id }, '_profotograaf_sync_state', 'missing' ); update_post_meta( ${ id }, '_profotograaf_sync_reason', 'deleted' );` );
+		await login( page );
+
+		// The details say so in words and offer Keep and Remove, not Re-import.
 		await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
 		await expect( page.getByText( 'This photo was deleted on Profotograaf.' ) ).toBeVisible();
 		await expect( page.getByRole( 'button', { name: 'Re-import' } ) ).toHaveCount( 0 );
 
 		// The flag shows in the library list, on the Import screen and as a notice, and none of them uses colour alone.
-		wp( 'eval', "update_option( 'profotograaf_sync_counts', array( 'changed' => 0, 'missing' => 1, 'conflict' => 0 ) );" );
 		await page.goto( '/wp-admin/upload.php?mode=list&profotograaf_source=attention' );
 		await expect( page.locator( '.column-profotograaf_sync' ).getByText( 'Removed on Profotograaf' ) ).toBeVisible();
 		await expect( page.locator( '.profotograaf-notice--sync' ) ).toContainText( '1 imported photo needs attention' );
@@ -192,9 +219,11 @@ test.describe( 'Media > Import from Profotograaf', () => {
 		await page.getByRole( 'button', { name: 'Watch again' } ).click();
 		await expect( page.getByRole( 'button', { name: 'Stop watching' } ) ).toBeVisible( { timeout: 30_000 } );
 		expect( state() ).toBe( '' );
+	} );
 
-		// Remove asks first, names the used-in count and deletes only after the confirmation.
-		wp( 'eval', `update_post_meta( ${ id }, '_profotograaf_sync_state', 'missing' ); update_post_meta( ${ id }, '_profotograaf_sync_reason', 'deleted' );` );
+	test( 'Remove asks first, names the used-in count and deletes only after the confirmation', async ( { page } ) => {
+		const id = flagMissingCopy();
+		await login( page );
 		await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
 		let asked = '';
 		page.once( 'dialog', async ( dialog ) => {
@@ -214,7 +243,7 @@ test.describe( 'Media > Import from Profotograaf', () => {
 	test.describe( 'resolving a conflict', () => {
 		/** The imported copy the conflict tests work on, and wp-cli helpers bound to it. */
 		function copy() {
-			const id = wp( 'post', 'list', '--post_type=attachment', '--meta_key=_profotograaf_photo_id', '--field=ID' ).split( /\s+/ )[ 0 ];
+			const id = importedId();
 			return {
 				id,
 				meta: ( key ) => wp( 'eval', `echo get_post_meta( ${ id }, '${ key }', true );` ),

@@ -16,6 +16,7 @@
 // gallery only when every option it sets is one the PHP renderer serves.
 const { test, expect } = require( '@playwright/test' );
 const { publishPost, shortcode, openEmbed } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 
 const WIDTHS = [ 390, 820, 1440 ];
 const LAYOUTS = [ 'masonry', 'grid' ];
@@ -74,20 +75,6 @@ function openServerOnly( browser, url, width ) {
 	} );
 }
 
-/**
- * Closes an opened page. The page's requests go through a route handler that
- * proxies them to the mock platform, and one can still be running here. The
- * test is done with this page, so what that handler throws is dropped; without
- * this it fails the test while the next page opens.
- *
- * @param {{page:import('@playwright/test').Page,context:import('@playwright/test').BrowserContext}} opened
- */
-async function closeEmbed( { page, context } ) {
-	await page.unrouteAll( { behavior: 'ignoreErrors' } );
-	await context.unrouteAll( { behavior: 'ignoreErrors' } );
-	await context.close();
-}
-
 test.describe( 'server markup and the adopted gallery', () => {
 	/** @type {Record<string,string>} */
 	const urls = {};
@@ -110,7 +97,7 @@ test.describe( 'server markup and the adopted gallery', () => {
 					// Before the columns exist the tiles wrap in reading order (professionals#2601).
 					expect( before.flexWrap, 'the plugin stylesheet lacks the wrap rule for unplaced masonry tiles' ).toBe( 'wrap' );
 				}
-				await closeEmbed( server );
+				await closeEmbed( server.context );
 
 				const adopted = await openEmbed( browser, urls[ layout ], { width, height: 900 } );
 				const galleryRequests = [];
@@ -138,7 +125,7 @@ test.describe( 'server markup and the adopted gallery', () => {
 					}
 				}
 				expect( adopted.problems ).toEqual( [] );
-				await closeEmbed( adopted );
+				await closeEmbed( adopted.context );
 			} );
 		}
 	}
@@ -155,7 +142,7 @@ test.describe( 'a paged gallery', () => {
 		expect( before, 'the server wrote no shadow root: the plugin sent no gallery markup' ).not.toBeNull();
 		expect( before.tiles ).toHaveLength( PAGE );
 		await expect( server.host.getByRole( 'button', { name: 'Show more' } ) ).toBeVisible();
-		await closeEmbed( server );
+		await closeEmbed( server.context );
 
 		const adopted = await openEmbed( browser, url, { width: 820, height: 900 } );
 		const galleryRequests = [];
@@ -172,6 +159,6 @@ test.describe( 'a paged gallery', () => {
 		await adopted.host.getByRole( 'button', { name: 'Show more' } ).click();
 		await expect.poll( () => adopted.host.locator( '.photos .tile' ).count() ).toBeGreaterThan( PAGE );
 		expect( adopted.problems ).toEqual( [] );
-		await closeEmbed( adopted );
+		await closeEmbed( adopted.context );
 	} );
 } );

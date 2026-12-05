@@ -5,6 +5,7 @@
 // See docs/gallery-display-matrix.md for the options and where each is applied.
 const { test, expect } = require( '@playwright/test' );
 const { publishPost, block, openEmbed, wp } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 const { WIDTHS, expectPhotos, checkLightbox, checkSlideshow, checkLoadMore, expectFallback, shoot } = require( './gallery-checks' );
 
 const TOTAL = 19;
@@ -63,7 +64,7 @@ test.describe( 'gallery display with the mock platform', () => {
 				await shoot( host, `mock-${ layout }-${ width }` );
 			}
 			expect( problems ).toEqual( [] );
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 
@@ -74,7 +75,7 @@ test.describe( 'gallery display with the mock platform', () => {
 		await expectPhotos( host, 1 );
 		await checkSlideshow( page, host );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a block that picks the grid keeps it for a parallax gallery', async ( { browser } ) => {
@@ -84,13 +85,13 @@ test.describe( 'gallery display with the mock platform', () => {
 		await expectPhotos( host, TOTAL );
 		await expect( host.locator( '.slides' ) ).toHaveCount( 0 );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a new block is wide by default', async ( { browser } ) => {
 		const { context, host } = await openEmbed( browser, urls.grid );
 		await expect( host ).toHaveClass( /alignwide/ );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a 5 column grid with no tablet or phone value steps down to 3 and 2 columns', async ( { browser } ) => {
@@ -102,7 +103,7 @@ test.describe( 'gallery display with the mock platform', () => {
 		await page.setViewportSize( { width: 390, height: 900 } );
 		await expect.poll( () => columnsOf( host ), { message: 'phone' } ).toBe( 2 );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'the container widths the plugin reserves space for are the ones embed.js reports', async ( { browser } ) => {
@@ -113,21 +114,21 @@ test.describe( 'gallery display with the mock platform', () => {
 		const css = await page.evaluate( () => [ ...document.querySelectorAll( 'style' ) ].map( ( style ) => style.textContent ).join( '' ) );
 		expect( css ).toContain( `@container(max-width:${ tablet }px)` );
 		expect( css ).toContain( `@container(max-width:${ phone }px)` );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a 4 column masonry gallery with no phone value draws 1 column at 390 px', async ( { browser } ) => {
 		const { context, host } = await openEmbed( browser, urls.masonryFour, { width: 390, height: 900 } );
 		await expectPhotos( host, 10 );
 		await expect.poll( () => columnsOf( host ) ).toBe( 1 );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'an explicit phone value wins over the step down', async ( { browser } ) => {
 		const { context, host } = await openEmbed( browser, urls.phoneThree, { width: 390, height: 900 } );
 		await expectPhotos( host, 10 );
 		await expect.poll( () => columnsOf( host ) ).toBe( 3 );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'lightbox opens on a tile, steps with keys and buttons, and closes', async ( { browser } ) => {
@@ -135,7 +136,7 @@ test.describe( 'gallery display with the mock platform', () => {
 		await expectPhotos( host, TOTAL );
 		await checkLightbox( page, host );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'slideshow steps with buttons and arrow keys and opens the lightbox', async ( { browser } ) => {
@@ -144,14 +145,14 @@ test.describe( 'gallery display with the mock platform', () => {
 		await checkSlideshow( page, host );
 		await checkLightbox( page, host );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'Show more adds pages of 8 until all photos show', async ( { browser } ) => {
 		const { context, host } = await openEmbed( browser, urls.loadMore );
 		await expectPhotos( host );
 		expect( await checkLoadMore( host, 8 ) ).toBe( TOTAL );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a failed platform call keeps the fallback link and gives its space back', async ( { browser } ) => {
@@ -159,7 +160,7 @@ test.describe( 'gallery display with the mock platform', () => {
 			await ctx.route( '**/api/v1/embed/galleries/g-e2e', ( route ) => route.fulfill( { status: 503, body: '{}' } ) );
 		} );
 		await expectFallback( hostOf( page, 'g-e2e' ) );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	for ( const [ name, colours ] of [ [ 'duotone', '#1a1a2e,#f5c542' ], [ 'duotonePreset', '#000000,#7f7f7f' ] ] ) {
@@ -175,7 +176,7 @@ test.describe( 'gallery display with the mock platform', () => {
 			}
 			expect( await host.evaluate( ( el ) => el.querySelectorAll( 'img' ).length ), 'no photo in the light DOM for the WordPress filter to hit' ).toBe( 0 );
 			expect( problems ).toEqual( [] );
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 

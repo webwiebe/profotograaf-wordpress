@@ -128,6 +128,74 @@ function observe( label, value ) {
 	console.log( `OBSERVED ${ label }: ${ JSON.stringify( value ) }` );
 }
 
+/**
+ * Edit image on the attachment screen: open it, rotate, save. Returns what the
+ * attachment holds afterwards.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number} id
+ * @param {string} label
+ */
+async function legacyEdit( page, id, label ) {
+	/** @type {string[]} */
+	const ajax = [];
+	page.on( 'response', async ( response ) => {
+		if ( response.url().includes( 'admin-ajax.php' ) ) {
+			const data = response.request().postData() || response.url();
+			const action = /action=([\w-]+)/.exec( data )?.[ 1 ] || '?';
+			ajax.push( `${ action }:${ response.status() }:${ response.headers()[ 'content-type' ] || '' }` );
+		}
+	} );
+	await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
+	const open = page.locator( `#imgedit-open-btn-${ id }` );
+	observe( `${ label } edit image button`, await open.count() );
+	// Issue #155 hides the button for a kept photo, so it is clicked through the DOM.
+	await open.evaluate( ( button ) => /** @type {HTMLElement} */ ( button ).click() );
+	const panel = page.locator( `#image-editor-${ id }` );
+	await expect( panel ).toBeVisible( { timeout: 15_000 } );
+	// The preview request has ended, with or without an image.
+	await page.waitForFunction( ( attachment ) => document.querySelector( `#image-editor-${ attachment } img` )?.complete, id );
+	const preview = await page.evaluate( ( attachment ) => {
+		const img = document.querySelector( `#image-editor-${ attachment } img` );
+		return img ? { src: img.getAttribute( 'src' ), width: /** @type {HTMLImageElement} */ ( img ).naturalWidth } : null;
+	}, id );
+	observe( `${ label } legacy editor preview`, preview );
+	// The buttons sit in a toolbar the 48 px mock image keeps hidden, so call the editor the way they do.
+	const rotating = await page.evaluate( ( attachment ) => {
+		const img = document.querySelector( `#image-editor-${ attachment } img` );
+		if ( ! img ) {
+			return null;
+		}
+		const nonce = /_ajax_nonce=(\w+)/.exec( img.getAttribute( 'src' ) )[ 1 ];
+		window.imageEdit.rotate( 90, attachment, nonce, document.querySelector( `#image-editor-${ attachment } .imgedit-rleft` ) );
+		return nonce;
+	}, id );
+	expect( rotating ).not.toBeNull();
+	// WordPress replaces the preview with the rotated image, or with an error notice.
+	const outcome = page.locator( `#imgedit-crop-${ id }` ).locator( 'img[src*="history="], .notice-error' );
+	await expect( outcome ).toBeVisible( { timeout: 15_000 } );
+	// Without a preview there is no image to read the nonce from, and nothing is saved.
+	const saving = await page.evaluate( ( attachment ) => {
+		const img = document.querySelector( `#image-editor-${ attachment } img` );
+		if ( ! img ) {
+			return null;
+		}
+		const nonce = /_ajax_nonce=(\w+)/.exec( img.getAttribute( 'src' ) )[ 1 ];
+		window.imageEdit.save( attachment, nonce );
+		return nonce;
+	}, id );
+	if ( saving ) {
+		// Saving ends with a notice, success or error.
+		await expect( page.locator( `#imgedit-response-${ id } .notice` ) ).toBeVisible( { timeout: 15_000 } );
+	}
+	observe( `${ label } legacy editor ajax`, ajax );
+	observe( `${ label } legacy editor message`, ( await page.locator( `#imgedit-response-${ id }` ).innerText() ).trim().slice( 0, 200 ) );
+
+	const after = php( `$id = ${ id }; $out( array( "url" => wp_get_attachment_url( $id ), "virtual" => get_post_meta( $id, "_profotograaf_virtual", true ), "file" => get_post_meta( $id, "_wp_attached_file", true ), "exists" => file_exists( (string) get_attached_file( $id ) ), "backup" => get_post_meta( $id, "_wp_attachment_backup_sizes", true ), "meta" => wp_get_attachment_metadata( $id ) ) );` );
+	observe( `${ label } attachment after the legacy editor`, after );
+	return after;
+}
+
 test.describe.configure( { mode: 'serial' } );
 
 test.describe( 'Virtual attachments prototype', () => {
@@ -359,10 +427,12 @@ test.describe( 'Virtual attachments prototype', () => {
 		expect( edit.crop ).toMatchObject( { ok: false, code: 'profotograaf_virtual_not_editable' } );
 	} );
 
-	test( 'the Media Library shows the attachment, and the legacy image editor cannot change it', async ( { page, context } ) => {
+	test( 'the Media Library shows the attachment', async ( { page, context } ) => {
 		await routeMock( context );
 		await login( page );
 		const id = ids[ 'p-1' ];
+		// WordPress saves the last view mode per user, and the details modal needs the grid.
+		await page.goto( '/wp-admin/upload.php?mode=grid' );
 		await page.goto( `/wp-admin/upload.php?item=${ id }` );
 		await page.waitForFunction( ( attachment ) => window.wp && window.wp.media && window.wp.media.attachment( attachment ), id );
 		const modal = await page.evaluate( async ( attachment ) => {
@@ -377,69 +447,25 @@ test.describe( 'Virtual attachments prototype', () => {
 
 		await expect( page.locator( '.media-modal .attachment-details' ) ).toBeVisible( { timeout: 30_000 } );
 		await expect( page.locator( '.media-modal .details-image' ) ).toHaveAttribute( 'src', /mock-platform:8090\/img\/p-1\// );
+	} );
 
-		// Legacy editor on the attachment screen (Edit image): open it, rotate, save.
-		/** @type {string[]} */
-		const ajax = [];
-		page.on( 'response', async ( response ) => {
-			if ( response.url().includes( 'admin-ajax.php' ) ) {
-				const data = response.request().postData() || response.url();
-				const action = /action=([\w-]+)/.exec( data )?.[ 1 ] || '?';
-				ajax.push( `${ action }:${ response.status() }:${ response.headers()[ 'content-type' ] || '' }` );
-			}
-		} );
-		const legacyEdit = async ( label ) => {
-			await page.goto( `/wp-admin/post.php?post=${ id }&action=edit` );
-			const open = page.locator( `#imgedit-open-btn-${ id }` );
-			observe( `${ label } edit image button`, await open.count() );
-			// Issue #155 hides the button for a kept photo, so it is clicked through the DOM.
-			await open.evaluate( ( button ) => /** @type {HTMLElement} */ ( button ).click() );
-			const panel = page.locator( `#image-editor-${ id }` );
-			await expect( panel ).toBeVisible( { timeout: 15_000 } );
-			await page.waitForTimeout( 2000 );
-			const preview = await page.evaluate( ( attachment ) => {
-				const img = document.querySelector( `#image-editor-${ attachment } img` );
-				return img ? { src: img.getAttribute( 'src' ), width: /** @type {HTMLImageElement} */ ( img ).naturalWidth } : null;
-			}, id );
-			observe( `${ label } legacy editor preview`, preview );
-			// The buttons sit in a toolbar the 48 px mock image keeps hidden, so call the editor the way they do.
-			await page.evaluate( ( attachment ) => {
-				const img = document.querySelector( `#image-editor-${ attachment } img` );
-				if ( ! img ) {
-					return null;
-				}
-				const nonce = /_ajax_nonce=(\w+)/.exec( img.getAttribute( 'src' ) )[ 1 ];
-				window.imageEdit.rotate( 90, attachment, nonce, document.querySelector( `#image-editor-${ attachment } .imgedit-rleft` ) );
-				return nonce;
-			}, id );
-			await page.waitForTimeout( 3000 );
-			await page.evaluate( ( attachment ) => {
-				const img = document.querySelector( `#image-editor-${ attachment } img` );
-				if ( ! img ) {
-					return null;
-				}
-				const nonce = /_ajax_nonce=(\w+)/.exec( img.getAttribute( 'src' ) )[ 1 ];
-				window.imageEdit.save( attachment, nonce );
-			}, id );
-			await page.waitForTimeout( 5000 );
-			observe( `${ label } legacy editor ajax`, ajax );
-			observe( `${ label } legacy editor message`, ( await page.locator( `#imgedit-response-${ id }` ).innerText() ).trim().slice( 0, 200 ) );
-
-			const after = php( `$id = ${ id }; $out( array( "url" => wp_get_attachment_url( $id ), "virtual" => get_post_meta( $id, "_profotograaf_virtual", true ), "file" => get_post_meta( $id, "_wp_attached_file", true ), "exists" => file_exists( (string) get_attached_file( $id ) ), "backup" => get_post_meta( $id, "_wp_attachment_backup_sizes", true ), "meta" => wp_get_attachment_metadata( $id ) ) );` );
-			observe( `${ label } attachment after the legacy editor`, after );
-			return after;
-		};
-
-		// With the guard (the default) the editor refuses and nothing is written.
+	test( 'with the guard, the default, the legacy image editor cannot change the attachment', async ( { page, context } ) => {
+		await routeMock( context );
+		await login( page );
+		const id = ids[ 'p-1' ];
 		const before = php( `$id = ${ id }; $out( array( "file" => get_post_meta( $id, "_wp_attached_file", true ), "url" => wp_get_attachment_url( $id ) ) );` );
-		const guarded = await legacyEdit( 'guarded' );
+		const guarded = await legacyEdit( page, id, 'guarded' );
 		expect( guarded.file ).toBe( before.file );
 		expect( guarded.url ).toBe( before.url );
 		expect( guarded.backup ).toBeFalsy();
+	} );
 
-		// Without it, the editor writes a local copy while the attachment keeps serving the platform URL.
+	// The editor writes a local copy while the attachment keeps serving the platform URL.
+	test( 'without the guard, the legacy image editor runs to the end', async ( { page, context } ) => {
+		await routeMock( context );
+		await login( page );
 		wp( 'eval', "update_option( 'pf_e2e_unguarded', '1' );" );
-		await legacyEdit( 'unguarded' );
+		await legacyEdit( page, ids[ 'p-1' ], 'unguarded' );
 		wp( 'eval', "delete_option( 'pf_e2e_unguarded' );" );
 	} );
 
