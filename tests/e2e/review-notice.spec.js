@@ -5,7 +5,7 @@ const path = require( 'node:path' );
 const { login, mock } = require( './helpers' );
 
 const compose = path.resolve( __dirname, 'docker-compose.yml' );
-const CONNECTION = '{"access_token":"a","refresh_token":"r","expires_at":4102444800,"device_id":"d","connected_at":1700000000,"last_error":""}';
+const CONNECTION = '{"access_token":"' + crypto.randomUUID() + '","refresh_token":"' + crypto.randomUUID() + '","expires_at":4102444800,"device_id":"d","connected_at":1700000000,"last_error":""}';
 const STATUS = '{"fetched_at":1760000000,"review_prompt":{"eligible":true,"reason":"first_client_download","at":"2026-10-09T10:00:00Z"}}';
 const OPTIONS = [ 'profotograaf_connection', 'profotograaf_settings', 'profotograaf_platform_status', 'profotograaf_review_state', 'profotograaf_telemetry_prompt' ];
 
@@ -21,20 +21,13 @@ function wp( ...args ) {
 
 /**
  * Leaves the site as the other tests expect it.
+ *
+ * One WP-CLI call: every call starts a container, and a call per option used up
+ * most of the test's time limit before and after each test.
  */
 function cleanUp() {
-	for ( const name of OPTIONS ) {
-		try {
-			wp( 'option', 'delete', name );
-		} catch {
-			// The option does not exist yet.
-		}
-	}
-	try {
-		wp( 'cron', 'event', 'delete', 'profotograaf_platform_status_soon' );
-	} catch {
-		// No event is queued.
-	}
+	const names = OPTIONS.map( ( name ) => `'${ name }'` ).join( ', ' );
+	wp( 'eval', `foreach ( array( ${ names } ) as $name ) { delete_option( $name ); } wp_unschedule_hook( 'profotograaf_platform_status_soon' );` );
 }
 
 /**
