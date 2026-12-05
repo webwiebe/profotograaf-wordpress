@@ -16,8 +16,8 @@ defined( 'ABSPATH' ) || exit;
  * professionals web/src/public/embed/_lib/server.ts and is held to the same
  * golden files (tests/fixtures/embed). embed.js adopts the result when it loads.
  *
- * It draws what a server can draw without measuring anything: grid and masonry
- * (one ordered list, no columns), a slideshow at its first slide, captions off,
+ * It draws what a server can draw without measuring anything: grid, masonry and
+ * editorial (one ordered list, no columns), a slideshow at its first slide, captions off,
  * below or overlay, the lightbox tile and the badge. Every other option or an
  * empty gallery gives null, and the page keeps the host div for embed.js to draw.
  *
@@ -65,7 +65,7 @@ final class Declarative_Renderer {
 	 *
 	 * @var string[]
 	 */
-	private const SERVED_LAYOUTS = array( 'grid', 'masonry', 'slideshow' );
+	private const SERVED_LAYOUTS = array( 'grid', 'masonry', 'slideshow', 'editorial' );
 
 	/**
 	 * The declarative shadow root for a gallery, or null when embed.js has to draw it.
@@ -96,22 +96,34 @@ final class Declarative_Renderer {
 		);
 		$body     = self::body( $photos, $gallery, $layout, $captions, $grow, $options, $attrs, array( $more, $labels ) );
 		$classes  = implode( ' ', array_merge( array( 'gallery', $layout ), $duotone ? array( 'duo' ) : array(), Declarative_Look::classes( $attrs, $layout ) ) );
+		$look     = is_array( $gallery['look'] ?? null ) ? $gallery['look'] : array();
 		$style    = Declarative_Look::style( $attrs, $layout, Declarative_Paging::column_count( $attrs, count( $photos ) ) );
-		$style    = '' === $style ? '' : ' style="' . self::esc( $style ) . '"';
+		$style    = self::style_attr( Declarative_Theme::gallery_style( $style, $look, $layout ) );
+		$theme    = Declarative_Theme::wrapper( $look );
+		$wrapper  = '<div class="' . implode( ' ', array_merge( array( 'pf' ), $theme['classes'] ) ) . '"' . self::style_attr( $theme['style'] ) . '>';
 		$css      = file_get_contents( __DIR__ . '/embed-shadow.css' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- reads a file shipped with the plugin.
 		return '<template shadowrootmode="open"><style>' . ( false === $css ? '' : $css ) . '</style>'
-			. '<div class="pf"><div class="' . $classes . '"' . $style . '>' . $body . '</div></div>'
+			. $wrapper . '<div class="' . $classes . '"' . $style . '>' . $body . '</div></div>'
 			. ( $duotone ? Declarative_Duotone::svg( $duotone ) : '' )
 			. self::badge( (array) ( $gallery['badge'] ?? array() ), $attrs, $badge )
 			. '</template>';
 	}
 
 	/**
-	 * The gallery's content: the first slide of a slideshow, else the grid or masonry list.
+	 * A style attribute, or nothing for an empty style.
+	 *
+	 * @param string $style Declarations.
+	 */
+	private static function style_attr( string $style ): string {
+		return '' === $style ? '' : ' style="' . self::esc( $style ) . '"';
+	}
+
+	/**
+	 * The gallery's content: the first slide of a slideshow, else the photo list.
 	 *
 	 * @param array<int,mixed>        $photos   The selected photos.
 	 * @param array<string,mixed>     $gallery  The embed API payload.
-	 * @param string                  $layout   grid, masonry or slideshow.
+	 * @param string                  $layout   grid, masonry, editorial or slideshow.
 	 * @param string                  $captions off, below or overlay.
 	 * @param bool                    $grow     The grow hover is on.
 	 * @param array<string,mixed>     $options  lightbox, target and new_tab.
@@ -127,11 +139,11 @@ final class Declarative_Renderer {
 	}
 
 	/**
-	 * The grid or masonry list: the first page of tiles and the Show more button.
+	 * The photo list: the first page of tiles and the Show more button.
 	 *
 	 * @param array<int,mixed>     $photos   The selected photos.
 	 * @param array<string,mixed>  $gallery  The embed API payload.
-	 * @param string               $layout   grid or masonry.
+	 * @param string               $layout   grid, masonry or editorial.
 	 * @param string               $captions off, below or overlay.
 	 * @param bool                 $grow     The grow hover is on.
 	 * @param array<string,mixed>  $options  lightbox, target and new_tab.
@@ -217,7 +229,7 @@ final class Declarative_Renderer {
 	 * @param array<string,mixed> $photo    Photo.
 	 * @param array<string,mixed> $gallery  The embed API payload.
 	 * @param int                 $i        Index.
-	 * @param string              $layout   grid or masonry.
+	 * @param string              $layout   grid, masonry or editorial.
 	 * @param string              $captions off, below or overlay.
 	 * @param bool                $grow     The grow hover is on: the outermost element carries `u`.
 	 * @param array<string,mixed> $options  lightbox (bool), target (link target) and new_tab (bool).

@@ -1,0 +1,94 @@
+{
+  "note": "The palette and corners on a slideshow; the grid numbers are left to the editorial layout.",
+  "attrs": {},
+  "gallery": {
+    "id": "g1",
+    "title": "Spring wedding",
+    "layout": "parallax",
+    "url": "https://profotograaf.test/share/g/spring",
+    "badge": {
+      "show": true,
+      "prominent": false,
+      "url": "https://profotograaf.test/made-with?ref=embed-badge"
+    },
+    "photos": [
+      {
+        "id": "p1",
+        "width": 3000,
+        "height": 2000,
+        "alt": "Photo 1",
+        "title": "",
+        "caption": "",
+        "images": [
+          {
+            "variant": "thumb",
+            "url": "https://profotograaf.test/share/img/a1/thumb-v1.jpg",
+            "width": 400,
+            "height": 400
+          },
+          {
+            "variant": "web",
+            "url": "https://profotograaf.test/share/img/a1/web-v1.jpg",
+            "width": 1600,
+            "height": 1067
+          }
+        ]
+      },
+      {
+        "id": "p2",
+        "width": 2000,
+        "height": 3000,
+        "alt": "Photo 2",
+        "title": "",
+        "caption": "",
+        "images": [
+          {
+            "variant": "thumb",
+            "url": "https://profotograaf.test/share/img/a2/thumb-v1.jpg",
+            "width": 400,
+            "height": 400
+          },
+          {
+            "variant": "web",
+            "url": "https://profotograaf.test/share/img/a2/web-v1.jpg",
+            "width": 1067,
+            "height": 1600
+          }
+        ]
+      },
+      {
+        "id": "p3",
+        "width": 3000,
+        "height": 3000,
+        "alt": "Photo 3",
+        "title": "",
+        "caption": "",
+        "images": [
+          {
+            "variant": "thumb",
+            "url": "https://profotograaf.test/share/img/a3/thumb-v1.jpg",
+            "width": 400,
+            "height": 400
+          },
+          {
+            "variant": "web",
+            "url": "https://profotograaf.test/share/img/a3/web-v1.jpg",
+            "width": 1600,
+            "height": 1600
+          }
+        ]
+      }
+    ],
+    "look": {
+      "accent_color": "#a8552e",
+      "background_color": "#f3eee6",
+      "text_color": "#2b241d",
+      "dark_primary": "#e08a5f",
+      "dark_background": "#17130f",
+      "dark_text": "#efe7dc",
+      "appearance": "light",
+      "gallery_corners": "sharp",
+      "grid_size_desktop": 320
+    }
+  }
+}

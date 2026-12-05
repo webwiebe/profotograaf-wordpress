@@ -24,7 +24,7 @@ final class Settings {
 
 	public const GROUP = 'profotograaf';
 
-	public const LAYOUTS = array( 'grid', 'masonry', 'slideshow' );
+	public const LAYOUTS = array( 'editorial', 'grid', 'masonry', 'slideshow' );
 
 	/** Empty stands for the platform default: each gallery uses the layout it has on Profotograaf. */
 	public const DEFAULT_LAYOUT = '';

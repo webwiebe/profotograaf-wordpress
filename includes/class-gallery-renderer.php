@@ -268,7 +268,7 @@ class Gallery_Renderer {
 	/**
 	 * Renders a gallery.
 	 *
-	 * Keys of $args: id (required), layout (grid, masonry or slideshow; the
+	 * Keys of $args: id (required), layout (grid, masonry, editorial or slideshow; the
 	 * default layout from the settings when empty or unknown; `auto`, or a
 	 * setting on the platform default, is the drawn layout of the gallery from
 	 * the index), title and url
@@ -353,9 +353,9 @@ class Gallery_Renderer {
 			if ( '' === $value ) {
 				continue;
 			}
-			// Masonry keeps each photo's own shape, so it sends no ratio, from the
-			// block or from the site-wide Photo shape.
-			if ( 'ratio' === $key && 'masonry' === $layout ) {
+			// Masonry and editorial keep each photo's own shape, so they send no
+			// ratio, from the block or from the site-wide Photo shape.
+			if ( 'ratio' === $key && Layout_Map::keeps_shape( $layout ) ) {
 				continue;
 			}
 			// Ratios are stored as 4-3 (a colon is not allowed in an option key).

@@ -14,7 +14,7 @@ use Profotograaf\Settings;
 class Layout_Map_Test extends TestCase {
 
 	public function test_every_platform_layout_maps_to_a_layout_embed_js_draws(): void {
-		$this->assertCount( 13, Layout_Map::map() );
+		$this->assertCount( 14, Layout_Map::map() );
 		foreach ( Layout_Map::map() as $platform => $drawn ) {
 			$this->assertContains( $drawn, Settings::LAYOUTS, $platform );
 			$this->assertTrue( Layout_Map::knows( $platform ), $platform );
@@ -28,6 +28,7 @@ class Layout_Map_Test extends TestCase {
 	public static function mapping(): array {
 		return array(
 			'masonry'    => array( 'masonry', 'masonry' ),
+			'editorial'  => array( 'editorial', 'editorial' ),
 			'justified'  => array( 'justified', 'masonry' ),
 			'mosaic'     => array( 'mosaic', 'masonry' ),
 			'lighttable' => array( 'lighttable', 'masonry' ),
