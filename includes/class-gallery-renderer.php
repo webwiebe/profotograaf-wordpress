@@ -87,6 +87,7 @@ class Gallery_Renderer {
 			'attribute' => 'lightbox',
 			'data'      => 'data-lightbox',
 		),
+		// phpcs:ignore WordPressVIPMinimum.Performance.WPQueryParams.PostNotIn_exclude -- A setting name in this map, not a WP_Query argument.
 		'exclude'        => array(
 			'list'      => true,
 			'setting'   => null,
