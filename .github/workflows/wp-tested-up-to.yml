@@ -49,8 +49,11 @@ jobs:
           MAJOR: ${{ steps.wp.outputs.major }}
         run: |
           branch="tested-up-to-${MAJOR}"
-          sed -i.bak "s/^Tested up to:.*/Tested up to: ${MAJOR}/" readme.txt
-          rm readme.txt.bak
+          # The block plugin's readme is checked by Plugin Check too (block-directory-check.sh).
+          for f in readme.txt block-directory/readme.txt; do
+            sed -i.bak "s/^Tested up to:.*/Tested up to: ${MAJOR}/" "$f"
+            rm "$f.bak"
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$branch"
