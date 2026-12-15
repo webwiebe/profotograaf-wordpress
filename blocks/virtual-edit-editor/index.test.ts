@@ -16,7 +16,9 @@ describe( 'virtual image entry', () => {
 		( window as unknown as { wp: unknown } ).wp = { hooks: { addFilter } };
 		await import( './index' );
 		expect( addFilter ).toHaveBeenCalledWith( 'editor.BlockEdit', 'profotograaf/virtual-image', expect.any( Function ) );
-		expect( document.getElementById( 'profotograaf-virtual-image-style' )?.textContent ).toContain( 'aria-label="Crop"' );
+		const css = document.getElementById( 'profotograaf-virtual-image-style' )?.textContent;
+		expect( css ).toContain( 'aria-label="Crop"' );
+		expect( css ).toContain( 'aria-label="Edit image"' );
 	} );
 
 	it( 'does nothing without wp.hooks', async () => {

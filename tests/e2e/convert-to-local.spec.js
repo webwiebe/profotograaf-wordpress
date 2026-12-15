@@ -348,7 +348,8 @@ test.describe( 'Convert to local', () => {
 					const editor = window.wp.data.select( 'core/block-editor' );
 					window.wp.data.dispatch( 'core/block-editor' ).selectBlock( editor.getBlocks()[ i ].clientId );
 				}, index );
-			const crop = page.locator( '.block-editor-block-toolbar button[aria-label="Crop"]' );
+			// WordPress 7.2 labels the Crop button "Edit image".
+			const crop = page.locator( '.block-editor-block-toolbar button[aria-label="Crop"], .block-editor-block-toolbar button[aria-label="Edit image"]' );
 
 			await select( 1 );
 			await expect( crop ).toBeVisible();

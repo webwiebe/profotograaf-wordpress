@@ -56,6 +56,57 @@ async function openMediaTab( page ) {
 		window.wp.data.dispatch( 'core/editor' ).setIsInserterOpened( true );
 	} );
 	await page.getByRole( 'tab', { name: 'Media' } ).click();
+	await expect( page.getByRole( 'tabpanel', { name: 'Media' } ) ).toBeVisible();
+}
+
+/**
+ * Whether the running WordPress lists the Media categories in a menu behind the
+ * "Media source" button (7.2 and later) or shows them as tabs.
+ */
+const CATEGORIES_IN_MENU = ( () => {
+	const [ major, minor ] = wp( 'core', 'version' ).split( '.' ).map( Number );
+	return major > 7 || ( major === 7 && minor >= 2 );
+} )();
+
+/**
+ * The Profotograaf choice in the Media tab.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+function profotograafCategory( page ) {
+	return CATEGORIES_IN_MENU ? page.getByRole( 'menuitemradio', { name: 'Profotograaf' } ) : page.getByRole( 'tab', { name: 'Profotograaf' } );
+}
+
+/**
+ * The photos listed in the Profotograaf category: options in a listbox up to
+ * WordPress 7.1, buttons in a grid from 7.2.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {string} [name]
+ */
+function photoItems( page, name ) {
+	return CATEGORIES_IN_MENU ? page.getByRole( 'grid' ).getByRole( 'button', name ? { name } : {} ) : page.getByRole( 'option', name ? { name } : {} );
+}
+
+/**
+ * Opens the category menu where the editor has one.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function openCategories( page ) {
+	if ( CATEGORIES_IN_MENU ) {
+		await page.getByRole( 'button', { name: 'Media source' } ).click();
+	}
+}
+
+/**
+ * Switches the Media tab to the Profotograaf category.
+ *
+ * @param {import('@playwright/test').Page} page
+ */
+async function chooseProfotograaf( page ) {
+	await openCategories( page );
+	await profotograafCategory( page ).click();
 }
 
 /**
@@ -113,8 +164,8 @@ test.describe( 'Profotograaf category in the block inserter', () => {
 		await login( page );
 		await openMediaTab( page );
 
-		await expect( page.getByRole( 'tabpanel', { name: 'Media' } ) ).toBeVisible();
-		await expect( page.getByRole( 'tab', { name: 'Profotograaf' } ) ).toHaveCount( 0 );
+		await openCategories( page );
+		await expect( profotograafCategory( page ) ).toHaveCount( 0 );
 	} );
 
 	test( 'inserting a photo imports it once with the meta, and inserting it again reuses it', async ( { page } ) => {
@@ -122,8 +173,8 @@ test.describe( 'Profotograaf category in the block inserter', () => {
 		await login( page );
 		await openMediaTab( page );
 
-		await page.getByRole( 'tab', { name: 'Profotograaf' } ).click();
-		const bride = page.getByRole( 'option', { name: 'Bride' } );
+		await chooseProfotograaf( page );
+		const bride = photoItems( page, 'Bride' );
 		await expect( bride ).toBeVisible( { timeout: 30_000 } );
 		await bride.click();
 
@@ -137,7 +188,7 @@ test.describe( 'Profotograaf category in the block inserter', () => {
 
 		// A fresh editor: the list now carries the attachment id, so core inserts without uploading.
 		await openMediaTab( page );
-		await page.getByRole( 'tab', { name: 'Profotograaf' } ).click();
+		await chooseProfotograaf( page );
 		await expect( bride ).toBeVisible( { timeout: 30_000 } );
 		await bride.click();
 
@@ -153,9 +204,9 @@ test.describe( 'Profotograaf category in the block inserter', () => {
 		await page.route( /profotograaf(?:\/|%2F)v1(?:\/|%2F)photos(?!(?:\/|%2F))/, ( route ) => route.fulfill( { status: 502, contentType: 'application/json', body: '{"code":"profotograaf_http","message":"down","data":{"status":502}}' } ) );
 		await openMediaTab( page );
 
-		await page.getByRole( 'tab', { name: 'Profotograaf' } ).click();
+		await chooseProfotograaf( page );
 
-		await expect( page.getByRole( 'option' ) ).toHaveCount( 0 );
+		await expect( photoItems( page ) ).toHaveCount( 0 );
 		await expect( page.locator( '.components-spinner' ) ).toHaveCount( 0, { timeout: 15_000 } );
 		await expect( page.getByRole( 'searchbox' ).first() ).toBeEnabled();
 		await expect( page.getByRole( 'tab', { name: 'Blocks' } ) ).toBeVisible();

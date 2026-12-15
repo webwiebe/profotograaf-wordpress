@@ -30,11 +30,15 @@ export interface BlockEditProps {
 /**
  * The style that hides the Crop button of the selected block while the body
  * class is set. The button has no class of its own, so it is found by its
- * label, which is the translated core string "Crop".
+ * label, which is a translated core string: "Crop", and "Edit image" in
+ * WordPress 7.2.
  */
-export function cropStyle( label: string ): string {
-	const escaped = label.replace( /["\\]/g, '\\$&' );
-	return `body.${ BODY_CLASS } .block-editor-block-toolbar button[aria-label="${ escaped }"] { display: none; }`; // i18n-ignore: a CSS selector.
+export function cropStyle( ...labels: string[] ): string {
+	const selectors = labels.map( ( label ) => {
+		const escaped = label.replace( /["\\]/g, '\\$&' );
+		return `body.${ BODY_CLASS } .block-editor-block-toolbar button[aria-label="${ escaped }"]`; // i18n-ignore: a CSS selector.
+	} );
+	return `${ selectors.join( ', ' ) } { display: none; }`;
 }
 
 /** The kept-photo data of an attachment, or null for a normal one. */

@@ -152,7 +152,8 @@ test.describe( 'Keep on Profotograaf', () => {
 		await login( page );
 		await page.goto( '/wp-admin/upload.php?page=profotograaf-import' );
 		await expect( page.locator( '.profotograaf-import__card' ) ).toHaveCount( 4, { timeout: 30_000 } );
-		await expect( page.getByText( /Keep on Profotograaf adds a photo to the Media Library without a download/ ) ).toContainText(
+		// WordPress 7.2 also speaks the notice into its live region, so the text is looked up inside the screen.
+		await expect( page.locator( '#profotograaf-import-root' ).getByText( /Keep on Profotograaf adds a photo to the Media Library without a download/ ) ).toContainText(
 			"copies already held by edge caches and visitors' browsers can keep showing it for up to a year"
 		);
 
