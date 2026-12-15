@@ -1,6 +1,6 @@
 # WordPress for the E2E tests and Plugin Check.
 #
-#   WP_VERSION=7.1 PHP_VERSION=8.3 docker compose -f tests/e2e/docker-compose.yml up -d
+#   WP_VERSION=7.2 PHP_VERSION=8.3 docker compose -f tests/e2e/docker-compose.yml up -d
 #
 # The plugin under test is the built copy in dist/profotograaf (bin/build-release.sh),
 # so the tests run against what a release contains.
@@ -33,7 +33,7 @@ services:
       retries: 40
 
   wordpress:
-    image: wordpress:${WP_VERSION:-7.1}-php${PHP_VERSION:-8.3}-apache
+    image: wordpress:${WP_VERSION:-7.2}-php${PHP_VERSION:-8.3}-apache
     depends_on:
       db:
         condition: service_healthy

@@ -2,7 +2,7 @@
 # Installs dist/profotograaf-<version>.zip on a clean WordPress with
 # `wp plugin install` and activates it, then checks the version, the registered
 # blocks and the debug log. Build the zip first: bin/build-release.sh --zip.
-# Environment: WP_VERSION (default 7.1), PHP_VERSION (default 8.3).
+# Environment: WP_VERSION (default 7.2), PHP_VERSION (default 8.3).
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"

@@ -13,10 +13,10 @@ permissions:
 
 jobs:
   snapshots:
-    name: Regenerate the embed.js baselines (WordPress 7.1)
+    name: Regenerate the embed.js baselines (WordPress 7.2)
     runs-on: [self-hosted, build]
     env:
-      WP_VERSION: '7.1'
+      WP_VERSION: '7.2'
       E2E_VISUAL: '1'
     steps:
       - uses: actions/checkout@v7

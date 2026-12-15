@@ -3,7 +3,7 @@
 // deterministic SVG photos of the mock platform. Fonts and anti-aliasing differ
 // per operating system, so the baselines in embed-visual.spec.js-snapshots/ are
 // the darwin ones of the self-hosted macOS arm64 runner, and the spec runs only
-// where E2E_VISUAL is set (the WordPress 7.1 job and the snapshot update
+// where E2E_VISUAL is set (the current-WordPress job and the snapshot update
 // workflow). A run on another platform finds no baseline and fails.
 //
 // Update the baselines with the "Update E2E snapshots" workflow, see

@@ -139,7 +139,7 @@ The WordPress container points the script at `http://mock-platform:8090`. The br
 
 #### Browsers
 
-A plain `make e2e` runs chromium. Set `E2E_BROWSER_MATRIX=1` to add Firefox, WebKit and a Pixel 7 profile (`mobile-chrome`). Those three projects run only `embed-layout.spec.js` and `embed-options.spec.js`. The nightly E2E run sets the variable on WordPress 7.1, so the 6.9 and 7.0 runs stay on chromium. Install the extra browsers once with `pnpm exec playwright install --with-deps firefox webkit`. `openEmbed` hands the project's touch and user agent settings to the context it creates, because contexts from the `browser` fixture do not inherit them.
+A plain `make e2e` runs chromium. Set `E2E_BROWSER_MATRIX=1` to add Firefox, WebKit and a Pixel 7 profile (`mobile-chrome`). Those three projects run only `embed-layout.spec.js` and `embed-options.spec.js`. The nightly E2E run sets the variable on the current WordPress (7.2), so the 6.9 and 7.0 runs stay on chromium. Install the extra browsers once with `pnpm exec playwright install --with-deps firefox webkit`. `openEmbed` hands the project's touch and user agent settings to the context it creates, because contexts from the `browser` fixture do not inherit them.
 
 #### Accessibility
 
@@ -151,7 +151,7 @@ A plain `make e2e` runs chromium. Set `E2E_BROWSER_MATRIX=1` to add Firefox, Web
 
 #### Pixel snapshots
 
-`embed-visual.spec.js` compares the gallery element, masonry and grid at 390 and 1440 px, with baselines in `tests/e2e/embed-visual.spec.js-snapshots/`. Baselines depend on the operating system's fonts, so only the darwin ones of the self-hosted macOS arm64 runner are committed, and the spec runs only when `E2E_VISUAL=1` (the nightly run on WordPress 7.1). To update them after an intended change, start the "Update E2E snapshots" workflow from the Actions tab, download the `e2e-snapshots` artifact, copy the PNG files into the snapshot directory and commit them. A run on another platform has no baseline and fails.
+`embed-visual.spec.js` compares the gallery element, masonry and grid at 390 and 1440 px, with baselines in `tests/e2e/embed-visual.spec.js-snapshots/`. Baselines depend on the operating system's fonts, so only the darwin ones of the self-hosted macOS arm64 runner are committed, and the spec runs only when `E2E_VISUAL=1` (the nightly run on the current WordPress, 7.2). To update them after an intended change, start the "Update E2E snapshots" workflow from the Actions tab, download the `e2e-snapshots` artifact, copy the PNG files into the snapshot directory and commit them. A run on another platform has no baseline and fails.
 
 #### Live canary
 

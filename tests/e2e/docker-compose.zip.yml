@@ -31,7 +31,7 @@ services:
       retries: 40
 
   wordpress:
-    image: wordpress:${WP_VERSION:-7.1}-php${PHP_VERSION:-8.3}-apache
+    image: wordpress:${WP_VERSION:-7.2}-php${PHP_VERSION:-8.3}-apache
     depends_on:
       db:
         condition: service_healthy

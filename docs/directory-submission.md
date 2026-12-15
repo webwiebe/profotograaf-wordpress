@@ -38,7 +38,7 @@ Other requirements from the review team:
 | Escaping, nonces, capability checks | Met | `includes/modules/class-settings-page.php`: every action is an `admin_post` or `admin_ajax` handler that checks `manage_options` and a nonce first (tested in `tests/unit/Settings_Page_Test.php`, forged action in `tests/e2e/settings.spec.js`). Output of the client galleries block goes through `esc_html`, `esc_url` and `get_block_wrapper_attributes` (`tests/unit/Client_Galleries_Test.php`). |
 | Prefixes | Met | PHP namespace `Profotograaf`, options, hooks, transients and cron events start with `profotograaf_`. Blocks use the `profotograaf/` namespace. |
 | Translatable strings | Met | Text domain `profotograaf`, `languages/` holds the `.pot` and the `.po`, `.mo` and JSON files for nl_NL, de_DE, es_ES, fr_FR and it_IT. |
-| PHP 8.1+, current and previous two WordPress majors | Met | PHPUnit runs on PHP 8.1 to 8.4, the E2E job on WordPress 7.1, 7.0 and 6.9. `Requires at least: 6.9`. The weekly `wp-tested-up-to` workflow keeps `Tested up to` current. |
+| PHP 8.1+, current and previous two WordPress majors | Met | PHPUnit runs on PHP 8.1 to 8.4, the E2E job on WordPress 7.2, 7.1, 7.0 and 6.9. `Requires at least: 6.9`. The weekly `wp-tested-up-to` workflow keeps `Tested up to` current. |
 | Clean uninstall | Met | `uninstall.php` removes every `profotograaf_` option, transient and cron event. |
 | Plugin URI and Author URI resolve | Open | Check both headers point at pages that exist on the day of submission. |
 | `Contributors` are wordpress.org usernames | Open | `readme.txt` lists `profotograaf`. Replace it with the wordpress.org username of the account that submits, or create that account under this name. |

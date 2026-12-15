@@ -332,7 +332,7 @@ Not created. The order is the dependency order. "Platform" names what the issue 
 | 11 | API client for gallery creation and upload | `Api_Client::create_gallery()` and `upload_photo()` with multipart body, error mapping for 400, 403, 404, 413, memory cap, mock platform routes | 10 | None. Routes exist (#1869) |
 | 12 | Upload links and queue | `media_upload` setting, `profotograaf_upload_links`, per-attachment field and bulk action, optional automatic send, queue and states, `origin` handling in `find()` and Re-import, Site Health item, tests | 11 | Idempotency or a client reference on the upload (P3 below) improves the lost-answer case |
 | 13 | Document the upload | `readme.txt` External services and Privacy (EXIF sentence), README, uninstall test, screenshots | 12 | None |
-| 14 | E2E and compatibility run | Specs on the CI matrix (WordPress 6.9, 7.0, 7.1) against the mock platform for flagging, keep, remove, conflict, cron-less check and upload with a missing scope | 7, 8, 12 | None |
+| 14 | E2E and compatibility run | Specs on the CI matrix (WordPress 6.9, 7.0, 7.1, 7.2) against the mock platform for flagging, keep, remove, conflict, cron-less check and upload with a missing scope | 7, 8, 12 | None |
 
 Issues 1 to 9 deliver rules 1 to 3. Issues 10 to 13 deliver rule 4 and can start after issue 1 in parallel with 3 to 9.
 
