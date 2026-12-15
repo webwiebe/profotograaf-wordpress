@@ -4,10 +4,17 @@ name: E2E
 # runner minutes). It runs:
 #   - nightly on the current WordPress, with the browser matrix, the pixel
 #     snapshots and the multisite run;
-#   - on Sundays on the two previous WordPress majors as well;
+#   - on Sundays on the three previous WordPress majors as well;
 #   - on demand from the Actions tab;
 #   - before a release, for the specs of the areas the release touched
 #     (release.yml, scripts/release-e2e-specs.mjs).
+
+# The WordPress release that gates (the current one). Moving to a new release
+# is this line, the defaults in tests/e2e, update-e2e-snapshots.yml,
+# live-embed-canary.yml and the Tested up to line in readme.txt and
+# block-directory/readme.txt.
+env:
+  CURRENT_WP: '7.2'
 
 on:
   schedule:
@@ -18,8 +25,8 @@ on:
       wp:
         description: WordPress version to test, or all
         type: choice
-        options: ['7.1', '7.0', '6.9', all]
-        default: '7.1'
+        options: ['7.2', '7.1', '7.0', '6.9', all]
+        default: '7.2'
       specs:
         description: Space separated spec files to run on the current WordPress, empty for the full suite
         type: string
@@ -45,6 +52,7 @@ jobs:
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
       full: ${{ steps.plan.outputs.full }}
+      current: ${{ steps.plan.outputs.current }}
     steps:
       - id: plan
         env:
@@ -55,18 +63,21 @@ jobs:
         run: |
           full=true
           if [ -n "$SPECS" ]; then
-            matrix='["7.1"]'; full=false
+            matrix="[\"$CURRENT_WP\"]"; full=false
           elif [ "$EVENT" = schedule ] && [ "$SCHEDULE" = '47 3 * * 0' ]; then
-            matrix='["7.0","6.9"]'
-          elif [ "$EVENT" = workflow_dispatch ] && [ "$CHOICE" = all ]; then
             matrix='["7.1","7.0","6.9"]'
+          elif [ "$EVENT" = workflow_dispatch ] && [ "$CHOICE" = all ]; then
+            matrix='["7.2","7.1","7.0","6.9"]'
           elif [ "$EVENT" = workflow_dispatch ]; then
             matrix="[\"$CHOICE\"]"
           else
-            matrix='["7.1"]'
+            matrix="[\"$CURRENT_WP\"]"
           fi
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-          echo "full=$full" >> "$GITHUB_OUTPUT"
+          {
+            echo "matrix=$matrix"
+            echo "full=$full"
+            echo "current=$CURRENT_WP"
+          } >> "$GITHUB_OUTPUT"
 
   e2e:
     name: E2E (WordPress ${{ matrix.wp }})
@@ -82,8 +93,8 @@ jobs:
       WP_VERSION: ${{ matrix.wp }}
       # Firefox, WebKit, the phone profile and the pixel snapshots run on the
       # current WordPress only, and not in a targeted pre-release run.
-      E2E_BROWSER_MATRIX: ${{ matrix.wp == '7.1' && needs.plan.outputs.full == 'true' && '1' || '' }}
-      E2E_VISUAL: ${{ matrix.wp == '7.1' && needs.plan.outputs.full == 'true' && '1' || '' }}
+      E2E_BROWSER_MATRIX: ${{ matrix.wp == needs.plan.outputs.current && needs.plan.outputs.full == 'true' && '1' || '' }}
+      E2E_VISUAL: ${{ matrix.wp == needs.plan.outputs.current && needs.plan.outputs.full == 'true' && '1' || '' }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup-node-pnpm
@@ -120,9 +131,9 @@ jobs:
         env:
           BUGBARN_ENDPOINT: ${{ vars.BUGBARN_ENDPOINT }}
           BUGBARN_API_KEY: ${{ secrets.BUGBARN_API_KEY }}
-        # Only the 7.1 leg gates a release (the pre-release run uses it). The older
+        # Only the current leg (CURRENT_WP) gates a release (the pre-release run uses it). The older
         # majors report at warning level, and each cause opens its own issue.
-        run: bin/bugbarn-report.sh e2e "${{ matrix.wp }}" test-results/results.json "${{ matrix.wp == '7.1' && 'ERROR' || 'WARNING' }}"
+        run: bin/bugbarn-report.sh e2e "${{ matrix.wp }}" test-results/results.json "${{ matrix.wp == needs.plan.outputs.current && 'ERROR' || 'WARNING' }}"
       - name: Report PHP errors of the test site to BugBarn
         if: always()
         env:
@@ -133,13 +144,13 @@ jobs:
         run: docker compose -f tests/e2e/docker-compose.yml down -v
 
   e2e-multisite:
-    name: E2E multisite (WordPress 7.1)
+    name: E2E multisite (current WordPress)
     needs: plan
     if: needs.plan.outputs.full == 'true' && (github.event_name != 'schedule' || github.event.schedule == '17 2 * * *')
     runs-on: [self-hosted, build]
     timeout-minutes: 30
     env:
-      WP_VERSION: '7.1'
+      WP_VERSION: ${{ needs.plan.outputs.current }}
       PROFOTOGRAAF_MULTISITE: '1'
     steps:
       - uses: actions/checkout@v7

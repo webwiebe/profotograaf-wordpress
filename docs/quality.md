@@ -38,7 +38,7 @@ The baselines are at zero except PHPStan (31 entries covering 45 errors, all in 
 | PHPUnit | `vendor/bin/phpunit` | all tests pass on PHP 8.1 to 8.4 | none |
 | pnpm audit | `pnpm audit --audit-level high` | no high or critical advisory | none |
 | composer audit | `composer audit --format=json --locked \| node scripts/composer-audit-gate.mjs` | no high, critical or unrated advisory; lower severities are warnings | none |
-| Block build, Plugin Check, E2E | `pnpm build`, `make plugin-check`, `make e2e` | must pass; E2E (`.github/workflows/e2e.yml`) runs on WordPress 6.9, 7.0 and 7.1, the block build and Plugin Check (`.github/workflows/ci.yml`) run once | none |
+| Block build, Plugin Check, E2E | `pnpm build`, `make plugin-check`, `make e2e` | must pass; E2E (`.github/workflows/e2e.yml`) runs on WordPress 6.9, 7.0, 7.1 and 7.2, the block build and Plugin Check (`.github/workflows/ci.yml`) run once | none |
 
 ## Diff coverage
 

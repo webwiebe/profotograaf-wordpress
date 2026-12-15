@@ -3,7 +3,7 @@
 // deterministic SVG photos of the mock platform. Fonts and anti-aliasing differ
 // per operating system, so the baselines in embed-visual.spec.js-snapshots/ are
 // the darwin ones of the self-hosted macOS arm64 runner, and the spec runs only
-// where E2E_VISUAL is set (the WordPress 7.1 job and the snapshot update
+// where E2E_VISUAL is set (the current-WordPress job and the snapshot update
 // workflow). A run on another platform finds no baseline and fails.
 //
 // Update the baselines with the "Update E2E snapshots" workflow, see
@@ -44,6 +44,10 @@ test.describe( 'gallery snapshots with the real script', () => {
 						} )
 					)
 				);
+				// The theme's sticky bottom bar (a search button in WordPress 7.2's default
+				// theme) is fixed to the viewport and lands on top of the gallery element
+				// in a phone-width shot. It is page chrome, not the embed.
+				await host.page().addStyleTag( { content: '.is-style-sticky-bottom { display: none !important; }' } );
 				await expect( host ).toHaveScreenshot( `${ layout }-${ size }.png` );
 				await closeEmbed( context );
 			} );

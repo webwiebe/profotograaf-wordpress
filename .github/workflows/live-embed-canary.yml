@@ -24,7 +24,7 @@ jobs:
     name: Layout spec with the live embed.js
     runs-on: [self-hosted, build]
     env:
-      WP_VERSION: '7.1'
+      WP_VERSION: '7.2'
       EMBED_SCRIPT_URL: https://profotograaf.nl/share/embed/embed.js
       GH_TOKEN: ${{ github.token }}
       ISSUE_TITLE: Live embed.js canary failed
