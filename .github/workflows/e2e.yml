@@ -73,9 +73,11 @@ jobs:
           else
             matrix="[\"$CURRENT_WP\"]"
           fi
-          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
-          echo "full=$full" >> "$GITHUB_OUTPUT"
-          echo "current=$CURRENT_WP" >> "$GITHUB_OUTPUT"
+          {
+            echo "matrix=$matrix"
+            echo "full=$full"
+            echo "current=$CURRENT_WP"
+          } >> "$GITHUB_OUTPUT"
 
   e2e:
     name: E2E (WordPress ${{ matrix.wp }})
