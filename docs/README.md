@@ -13,6 +13,7 @@ The code is the fact. Where a document and the code disagree, a row goes into th
 | [backup-and-pwa.md](backup-and-pwa.md) | Shipped | Copying Media Library files to private Profotograaf galleries, and linking clients to installable share pages. |
 | [block-directory.md](block-directory.md) | Shipped | The single-block plugin build for the wordpress.org Block Directory: layout, build and checks. |
 | [directory-submission.md](directory-submission.md) | Partial | The wordpress.org plugin directory submission checklist, guideline status and release steps. |
+| [review-notes.md](review-notes.md) | Shipped | The steps a wordpress.org reviewer follows with the reviewer account, the requests made at each step, and the text for the submission form's "Anything else?" field. |
 | [full-page-gallery.md](full-page-gallery.md) | Shipped | The full-page gallery block: presets, section vocabulary, sequencer rules, REST preview, markup contract and view beacon. |
 | [gallery-display-matrix.md](gallery-display-matrix.md) | Shipped | Every gallery block and shortcode display option, the layer that applies it, states and E2E coverage. |
 | [media-lifecycle.md](media-lifecycle.md) | Shipped | Syncing imported photo copies with Profotograaf: removals, changes, conflicts, change-feed polling and opt-in upload. |
