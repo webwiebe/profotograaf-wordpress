@@ -9,6 +9,7 @@
 /.pnpm-store
 /coverage
 /scripts
+/AGENTS.md
 /assets/wporg
 /bin
 /blocks
