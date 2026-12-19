@@ -1,23 +1,8 @@
 // @ts-check
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync(
-		'docker',
-		[ 'compose', '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ],
-		{ encoding: 'utf8', timeout: 120_000 }
-	).trim();
-}
 
 /** Switches "Use Profotograaf photos in the editor" on or off. */
 function mediaSource( on ) {

@@ -1,22 +1,10 @@
 // @ts-check
 const { test, expect } = require( '@playwright/test' );
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { login, mock } = require( './helpers' );
+const { wpRaw: wp } = require( './wp-cli' );
 
-const compose = path.resolve( __dirname, 'docker-compose.yml' );
 const SETTINGS_URL = '/wp-admin/options-general.php?page=profotograaf&tab=advanced';
 const CONNECTION = '{"access_token":"a","refresh_token":"r","expires_at":4102444800,"device_id":"d","connected_at":1700000000,"last_error":""}';
-
-/**
- * Runs WP-CLI in the E2E WordPress container.
- *
- * @param {...string} args
- * @return {string} Standard output.
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', '-f', compose, 'run', '--rm', '-T', 'cli', 'wp', ...args ], { encoding: 'utf8', timeout: 180_000 } );
-}
 
 /**
  * Whether an option exists.

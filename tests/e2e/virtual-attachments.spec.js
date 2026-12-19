@@ -9,28 +9,12 @@
 //
 // Run it against one WordPress version with:
 //   WP_VERSION=6.9 tests/e2e/up.sh && pnpm exec playwright test virtual-attachments
-// E2E_COMPOSE_PROJECT names another compose project when a second stack runs.
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, MOCK } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
 const WP_PORT = process.env.WP_PORT || 8080;
 const SITE = `http://localhost:${ WP_PORT }`;
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 180_000,
-	} ).trim();
-}
 
 // Services every PHP snippet below starts from. $out() prints one JSON line.
 const PRELUDE = [

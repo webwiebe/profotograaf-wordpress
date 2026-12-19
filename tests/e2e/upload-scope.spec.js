@@ -3,13 +3,10 @@
 // galleries:write: the file waits, nothing reaches the platform, the settings
 // page says why, and a reconnect with the scope sends it. A must-use plugin sets
 // DISABLE_WP_CRON, so the queue runs only when the spec runs it.
-const { spawnSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { wpAll: wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
 const MU_PLUGIN = "<?php defined( 'DISABLE_WP_CRON' ) || define( 'DISABLE_WP_CRON', true );";
 const MU_FILE = 'e2e-upload-scope.php';
 const META = 'pf_e2e_upload_scope';
@@ -19,22 +16,6 @@ const WITH_WRITE = [ ...WITHOUT_WRITE, 'galleries:write' ];
 const NEEDS_PERMISSION = 'Sending files needs a new permission. Connect this site again to grant it. Files wait until then.';
 // The plugin's options as stored rows, saved before the spec and put back after it.
 const OPTION_ROWS = "$wpdb->get_results( $wpdb->prepare( \"SELECT option_name, option_value, autoload FROM {$wpdb->options} WHERE option_name LIKE %s\", $wpdb->esc_like( 'profotograaf_' ) . '%' ), ARRAY_A )";
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	const result = spawnSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 180_000,
-	} );
-	if ( result.status !== 0 ) {
-		throw new Error( `wp ${ args[ 0 ] } failed: ${ result.stderr }` );
-	}
-	return `${ result.stdout }\n${ result.stderr }`.trim();
-}
 
 /**
  * Runs PHP inside WordPress and returns what it echoes after "JSON:".
