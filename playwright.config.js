@@ -55,6 +55,11 @@ module.exports = defineConfig( {
 	fullyParallel: false,
 	workers: 1,
 	retries: process.env.CI ? 1 : 0,
+	// The scheduled runs share a Mac with the CI of the other repos. With the same commit, runner and
+	// image, the suite took 30 minutes on 12-16 (green) and 58 to 61 on 12-17 and 12-18 (red), every spec
+	// about twice as long, and the red runs ended on specs that hit the 30 s default (#449). CI gets
+	// twice the default; the suite's own waits (expect timeouts, approvals) stay as they are.
+	timeout: process.env.CI ? 60_000 : 30_000,
 	// The JSON result names the failed spec files for the BugBarn report.
 	reporter: process.env.CI
 		? [ [ 'list' ], [ 'html', { open: 'never' } ], [ 'json', { outputFile: 'test-results/results.json' } ] ]
