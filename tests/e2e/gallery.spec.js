@@ -1,12 +1,10 @@
 // @ts-check
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 const { login, mock } = require( './helpers' );
 const { PLUGIN_EMBED_SCRIPT, withoutDeclarativeShadowDom } = require( './embed-helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
 
 /**
  * The aspect ratio the plugin reserves for an undrawn gallery. It sits on the
@@ -16,19 +14,6 @@ const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
  * @param {import('@playwright/test').Locator} host
  */
 const reservedRatio = ( host ) => host.evaluate( ( el ) => getComputedStyle( el, '::before' ).aspectRatio );
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync(
-		'docker',
-		[ 'compose', '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ],
-		{ encoding: 'utf8', timeout: 120_000 }
-	).trim();
-}
 
 /**
  * Creates a published post and returns its URL.

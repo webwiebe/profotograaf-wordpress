@@ -6,25 +6,10 @@
 // markup when it renders, and the editor updates the `url` attribute of the
 // blocks. A conversion reaches posts also while the setting "Keep photos on
 // Profotograaf" is off.
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 180_000,
-	} ).trim();
-}
 
 /**
  * Runs PHP inside WordPress and returns the JSON it echoes after "JSON:".

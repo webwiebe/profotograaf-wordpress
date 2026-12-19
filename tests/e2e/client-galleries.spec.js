@@ -1,17 +1,8 @@
 // @ts-check
 const { test, expect } = require( '@playwright/test' );
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { login, mock } = require( './helpers' );
 const { connect, leaveDisconnected } = require( './connect' );
-
-const compose = [
-	'compose',
-	'-f',
-	path.join( __dirname, 'docker-compose.yml' ),
-	'--profile',
-	'tools',
-];
+const { wp } = require( './wp-cli' );
 
 /**
  * Creates a published page with the given content through WP-CLI and returns its URL.
@@ -20,12 +11,8 @@ const compose = [
  * @param {string} content
  */
 function createPage( title, content ) {
-	const output = execFileSync(
-		'docker',
-		[ ...compose, 'run', '--rm', '-T', 'cli', 'wp', 'post', 'create', '--post_type=page', '--post_status=publish', `--post_title=${ title }`, `--post_content=${ content }`, '--porcelain' ],
-		{ encoding: 'utf8' }
-	);
-	return `/?page_id=${ output.trim() }`;
+	const output = wp( 'post', 'create', '--post_type=page', '--post_status=publish', `--post_title=${ title }`, `--post_content=${ content }`, '--porcelain' );
+	return `/?page_id=${ output }`;
 }
 
 test.describe( 'Client galleries block, logged out', () => {

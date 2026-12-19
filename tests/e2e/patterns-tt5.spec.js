@@ -4,25 +4,10 @@
 // default block theme. The spec installs the theme from wordpress.org, makes a
 // page from each registered pattern and checks what a visitor gets. Without
 // network access to wordpress.org the spec is skipped.
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
 const THEME = 'twentytwentyfive';
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 240_000,
-	} ).trim();
-}
 
 /** Activates the theme, installing it first when it is missing. Tries twice, because it downloads from wordpress.org. */
 function installTheme() {

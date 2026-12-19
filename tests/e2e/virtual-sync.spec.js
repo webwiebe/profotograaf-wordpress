@@ -5,27 +5,12 @@
 // the feed answers resync and the sync reads the full photo list. A deleted
 // photo and an unavailable gallery mark attachments gone, a gallery that is
 // available again clears the mark, and a failed feed changes nothing.
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock, MOCK } = require( './helpers' );
 const { connect, leaveDisconnected } = require( './connect' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
 const CURSOR = 'profotograaf_virtual_changes_cursor';
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 180_000,
-	} ).trim();
-}
 
 /**
  * Runs PHP inside WordPress and returns the JSON it echoes after "JSON:".

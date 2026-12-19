@@ -1,11 +1,8 @@
 // @ts-check
-const { spawnSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
 const MU_FILE = 'e2e-sync-check-no-cron.php';
 
 /**
@@ -14,11 +11,7 @@ const MU_FILE = 'e2e-sync-check-no-cron.php';
  * @param {string} code
  */
 function evalPhp( code ) {
-	const result = spawnSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', 'eval', code ], { encoding: 'utf8', timeout: 180_000 } );
-	if ( result.status !== 0 ) {
-		throw new Error( `wp eval failed: ${ result.stderr }` );
-	}
-	return result.stdout.trim();
+	return wp( 'eval', code );
 }
 
 test.describe.configure( { mode: 'serial' } );

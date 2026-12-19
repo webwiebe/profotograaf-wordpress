@@ -1,20 +1,8 @@
 // @ts-check
 const { test, expect } = require( '@playwright/test' );
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { login, mock } = require( './helpers' );
+const { wpRaw: wp } = require( './wp-cli' );
 
-const compose = path.resolve( __dirname, 'docker-compose.yml' );
-
-/**
- * Runs WP-CLI in the E2E WordPress container.
- *
- * @param {...string} args
- * @return {string} Standard output.
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', '-f', compose, 'run', '--rm', '-T', 'cli', 'wp', ...args ], { encoding: 'utf8', timeout: 180_000 } );
-}
 
 /**
  * Drops a pairing left by an earlier test or a retry, which the mock reset does not reach.

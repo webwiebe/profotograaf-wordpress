@@ -19,7 +19,9 @@ for _ in $(seq 1 60); do
 	sleep 2
 done
 
-wp() { "${compose[@]}" run --rm -T cli wp "$@"; }
+# The specs run WP-CLI in this container (tests/e2e/wp-cli.js); the install below can use it too.
+"${compose[@]}" up -d wpcli
+wp() { "${compose[@]}" exec -T wpcli wp "$@"; }
 
 wp core install \
 	--url="http://localhost:${port}" \

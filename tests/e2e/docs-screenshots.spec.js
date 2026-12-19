@@ -7,13 +7,12 @@
 // starts the E2E stack, captures the JPEGs and stops the stack. The images land
 // in test-results/docs-shots/<locale>/<id>.jpg (1280x800, JPEG quality 80, the
 // format of the docs' own screenshots) for web/public/marketing/docs/shots/.
-const { execFileSync } = require( 'node:child_process' );
 const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
 const OUTPUT = process.env.DOCS_SHOTS_DIR || path.join( __dirname, '..', '..', 'test-results', 'docs-shots' );
 const SITE_TITLE = 'Harbour Light Photography';
 const SETTINGS = '/wp-admin/options-general.php?page=profotograaf';
@@ -41,19 +40,6 @@ foreach ( array( 'update_core', 'update_plugins', 'update_themes' ) as $name ) {
 	} );
 }
 `;
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync(
-		'docker',
-		[ 'compose', '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ],
-		{ encoding: 'utf8', timeout: 180_000 }
-	).trim();
-}
 
 /**
  * Stores the plan the platform reported, as the status sync would.

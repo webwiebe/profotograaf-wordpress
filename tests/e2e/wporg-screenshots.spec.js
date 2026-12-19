@@ -6,12 +6,11 @@
 // starts the E2E stack, captures the PNGs, optimises them and stops the stack.
 // The mock platform runs in scenic mode (POST /__scenic) so the library shows
 // nine pictures instead of the 48x32 test JPEG.
-const { execFileSync } = require( 'node:child_process' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
 const OUTPUT = path.join( __dirname, '..', '..', 'assets', 'wporg' );
 const SITE_TITLE = 'Harbour Light Photography';
 // The mock answers WordPress as mock-platform:8090, so the photo URLs in the
@@ -32,19 +31,6 @@ foreach ( array( 'update_core', 'update_plugins', 'update_themes' ) as $name ) {
 	} );
 }
 `;
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync(
-		'docker',
-		[ 'compose', '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ],
-		{ encoding: 'utf8', timeout: 120_000 }
-	).trim();
-}
 
 /** Switches "Use Profotograaf photos in the editor" on or off. */
 function mediaSource( on ) {
