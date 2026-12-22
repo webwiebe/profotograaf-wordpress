@@ -20,6 +20,6 @@ if ( hooks ) {
 	const style = document.createElement( 'style' );
 	style.id = 'profotograaf-virtual-image-style';
 	// The core label, so the domain is WordPress' own.
-	style.textContent = cropStyle( __( 'Crop' ) );
+	style.textContent = cropStyle( __( 'Crop' ), __( 'Edit image' ) );
 	document.head.append( style );
 }

@@ -9,28 +9,14 @@
 //
 // The widget is checked through the page it saves. The Elementor editor UI is
 // not driven: its server render is what the canvas shows.
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { connect, leaveDisconnected } = require( './connect' );
 const { openEmbed } = require( './embed-helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
 const ELEMENTOR = 'elementor';
 const ELEMENTOR_VERSION = '4.3.5';
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 240_000,
-	} ).trim();
-}
 
 /**
  * Installs and activates the pinned plugin. Tries twice, because it downloads
@@ -70,7 +56,7 @@ test.describe( 'Elementor gallery widget', () => {
 	let installed = false;
 	let pageId = '';
 
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		installed = installElementor();
 		if ( ! installed ) {
 			return;
@@ -78,11 +64,7 @@ test.describe( 'Elementor gallery widget', () => {
 		await mock( '/__reset' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 
 		// The mock listens on a port and a private address the safe HTTP functions refuse by default.
@@ -113,8 +95,7 @@ test.describe( 'Elementor gallery widget', () => {
 		await mock( '/__reset' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 

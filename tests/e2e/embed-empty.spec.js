@@ -7,6 +7,7 @@
 // failed state with a visible fallback link.
 const { test, expect } = require( '@playwright/test' );
 const { PLUGIN_EMBED_SCRIPT, wp, publishPost, shortcode, openEmbed, withoutDeclarativeShadowDom } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 
 const INDEX_OPTION = 'profotograaf_gallery_index';
 const host = ( /** @type {import('@playwright/test').Page} */ page, /** @type {string} */ id ) =>
@@ -72,7 +73,7 @@ test.describe( 'a gallery with nothing to show', () => {
 		await expect( empty.locator( 'p[data-pf-hint]' ) ).toHaveCount( 0 );
 		expect( await heightOf( empty ) ).toBeLessThan( 4 );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a gallery whose only photo the embed drops is collapsed once embed.js has answered', async ( { browser } ) => {
@@ -85,7 +86,7 @@ test.describe( 'a gallery with nothing to show', () => {
 		expect( await png.evaluate( ( el ) => el.shadowRoot ) ).toBeNull();
 		expect( await heightOf( png ) ).toBeLessThan( 4 );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a script that does not load leaves the gallery the server drew', async ( { browser } ) => {
@@ -96,7 +97,7 @@ test.describe( 'a gallery with nothing to show', () => {
 
 		await expect( drawn.locator( '.photos .tile' ).first() ).toBeVisible();
 		expect( await heightOf( drawn ) ).toBeGreaterThan( 100 );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'without declarative shadow DOM a script that does not load keeps the failed state with the fallback link inside the block', async ( { browser } ) => {
@@ -111,7 +112,7 @@ test.describe( 'a gallery with nothing to show', () => {
 		const link = failed.locator( 'a' );
 		await expect( link ).toBeVisible();
 		expect( await insideOf( failed, link ) ).toBe( true );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'embed.js reports empty: the box is released within a second', async ( { browser } ) => {
@@ -120,7 +121,7 @@ test.describe( 'a gallery with nothing to show', () => {
 
 		await expect( png ).toHaveAttribute( 'data-pf-state', 'empty' );
 		await expect.poll( () => heightOf( png ), { message: 'released at once', timeout: 1_000 } ).toBeLessThan( 4 );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'embed.js reports error: the failed look and the fallback link show within a second', async ( { browser } ) => {
@@ -134,6 +135,6 @@ test.describe( 'a gallery with nothing to show', () => {
 		const link = failed.locator( ':scope > a' );
 		await expect( link ).toBeVisible();
 		expect( await insideOf( failed, link ) ).toBe( true );
-		await context.close();
+		await closeEmbed( context );
 	} );
 } );

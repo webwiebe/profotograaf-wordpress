@@ -8,7 +8,7 @@ There is no `continue-on-error` anywhere and no skip flag. `scripts/check-workfl
 
 ## The ratchet rule
 
-Baseline-backed gates (oxlint, file length, PHPStan, dead PHP code, boundaries) share four properties:
+Baseline-backed gates (oxlint, file length, PHPStan, dead PHP code, boundaries, Plugin Check warnings) share four properties:
 
 1. A new violation fails.
 2. A violation that got worse fails.
@@ -38,7 +38,8 @@ The baselines are at zero except PHPStan (31 entries covering 45 errors, all in 
 | PHPUnit | `vendor/bin/phpunit` | all tests pass on PHP 8.1 to 8.4 | none |
 | pnpm audit | `pnpm audit --audit-level high` | no high or critical advisory | none |
 | composer audit | `composer audit --format=json --locked \| node scripts/composer-audit-gate.mjs` | no high, critical or unrated advisory; lower severities are warnings | none |
-| Block build, Plugin Check, E2E | `pnpm build`, `make plugin-check`, `make e2e` | must pass; E2E (`.github/workflows/e2e.yml`) runs on WordPress 6.9, 7.0 and 7.1, the block build and Plugin Check (`.github/workflows/ci.yml`) run once | none |
+| Plugin Check warnings | `make plugin-check` (`scripts/check-plugin-check.mjs`) | no error, no warning outside the baseline | `scripts/plugin-check-baseline.txt`, refresh with `node scripts/check-plugin-check.mjs --update-baseline < report` |
+| Block build, Plugin Check, E2E | `pnpm build`, `make plugin-check`, `make e2e` | must pass; E2E (`.github/workflows/e2e.yml`) runs on WordPress 6.9, 7.0, 7.1 and 7.2, the block build and Plugin Check (`.github/workflows/ci.yml`) run once | none |
 
 ## Diff coverage
 
@@ -77,6 +78,7 @@ Three settings live outside the manifests, all in `pnpm-workspace.yaml`: `overri
 
 - [ ] The oxlint ratchet fails on a new rule violation, on a count that went up and on a count that went down without a baseline refresh, for the syntax and the type-aware baseline. Evidence: `scripts/oxlint-ratchet.test.mjs` ("an existing rule going UP fails, and names the rule", "going DOWN fails, so the baseline has to follow the work down", "a type-aware-only rule regresses independently of the syntax baseline"), enforced by the oxlint steps of the `js-quality` job in `.github/workflows/ci.yml`.
 - [ ] The file length gate fails on a new file over 500 lines, on a baselined file that got worse and on a stale baseline entry. Evidence: `scripts/check-file-length.test.mjs` ("1. a new violation fails", "2. a baselined file that got worse fails", "3. a baselined file now under the limit fails as stale"), enforced by `pnpm check:file-length` in `.github/workflows/ci.yml`.
+- [ ] The Plugin Check gate fails on an error, on a warning the baseline lacks and on a baselined warning that is gone. Evidence: `scripts/check-plugin-check.test.mjs` ("a warning missing from the baseline fails and is named", "a baselined warning that is gone fails as stale"), enforced by the Plugin Check job in `.github/workflows/ci.yml`.
 - [ ] The dead PHP code gate and the PHP complexity gate (12 and nesting 4) exit 1 on a new finding, and their baselines are empty. Evidence: `scripts/check-dead-php.test.mjs` ("the script exits 1 on a new finding and names it", "the committed baseline matches the repo") and `scripts/check-php-complexity.test.mjs` ("the script exits 1 on a new function over the limit", "the committed baseline is empty"), enforced in `.github/workflows/ci.yml`.
 - [ ] The layer boundaries gate flags a forbidden namespace use and a stale baseline entry, and CI runs it in report mode. Evidence: `scripts/check-boundaries.test.mjs` ("core using a feature layer is a violation", "the script exits 1 on a stale baseline entry"), run as `node scripts/check-boundaries.mjs --report` in `.github/workflows/ci.yml`.
 - [ ] The workflow rules fail on `continue-on-error`, an unpinned action and a release job without a test and a quality job upstream. Evidence: `scripts/check-workflows.test.mjs` ("continue-on-error is rejected at job and step level", "action pins", "a release job with no needs fails on both counts", "the repository's own workflows pass every check").

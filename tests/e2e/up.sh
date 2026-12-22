@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the release copy, starts WordPress and installs it with the plugin
-# active. Environment: WP_VERSION (default 7.1), PHP_VERSION (default 8.3),
+# active. Environment: WP_VERSION (default 7.2), PHP_VERSION (default 8.3),
 # WP_PORT (default 8080).
 set -euo pipefail
 
@@ -19,7 +19,9 @@ for _ in $(seq 1 60); do
 	sleep 2
 done
 
-wp() { "${compose[@]}" run --rm -T cli wp "$@"; }
+# The specs run WP-CLI in this container (tests/e2e/wp-cli.js); the install below can use it too.
+"${compose[@]}" up -d wpcli
+wp() { "${compose[@]}" exec -T wpcli wp "$@"; }
 
 wp core install \
 	--url="http://localhost:${port}" \
@@ -29,4 +31,4 @@ wp core install \
 	--admin_email=admin@example.com \
 	--skip-email
 wp plugin activate profotograaf
-echo "WordPress ${WP_VERSION:-7.1} is ready on http://localhost:${port}"
+echo "WordPress ${WP_VERSION:-7.2} is ready on http://localhost:${port}"

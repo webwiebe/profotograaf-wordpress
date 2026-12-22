@@ -5,6 +5,7 @@
 // layout-shift entry type exists in chromium only.
 const { test, expect } = require( '@playwright/test' );
 const { publishPost, shortcode, openEmbed, expectTiles, measure } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 
 const BUDGET = 0.1;
 const TOTAL = 19;
@@ -60,7 +61,7 @@ test.describe( 'layout shift with the real script', () => {
 				const cls = await page.evaluate( () => window.__cls );
 				console.log( `CLS ${ layout } ${ width }px: ${ cls.value.toFixed( 4 ) } (${ cls.entries.length } shifts: ${ cls.entries.map( ( v ) => v.toFixed( 4 ) ).join( ", " ) })` );
 				expect( cls.value, `CLS ${ cls.value } over the ${ BUDGET } budget` ).toBeLessThan( BUDGET );
-				await context.close();
+				await closeEmbed( context );
 			} );
 		}
 	}
@@ -105,6 +106,6 @@ test.describe( 'layout shift with the real script', () => {
 		const drawn = await host.evaluate( ( el ) => el.getBoundingClientRect().height );
 		expect( reserved, 'a box was reserved before embed.js drew' ).toBeGreaterThan( 0 );
 		expect( Math.abs( reserved - drawn ) / drawn, `reserved ${ reserved }px, drawn ${ drawn }px` ).toBeLessThan( 0.15 );
-		await context.close();
+		await closeEmbed( context );
 	} );
 } );

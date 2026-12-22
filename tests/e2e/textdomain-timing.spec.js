@@ -5,30 +5,20 @@
 // called incorrectly" on every request, and the early strings stay English.
 // The stack runs with WP_DEBUG on, so the notice shows in wp-cli output and in
 // wp-content/debug.log.
-const { spawnSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login } = require( './helpers' );
+const { wpResult } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
 const NOTICE = '_load_textdomain_just_in_time';
 
 /**
- * Runs wp-cli in the WordPress stack started by up.sh and returns stdout and
- * stderr together, because PHP notices can land on either.
+ * Runs wp-cli and returns stdout, and stdout and stderr together, because PHP notices can land on either.
  *
  * @param {string[]} args
  */
 function wp( ...args ) {
-	const result = spawnSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 120_000,
-	} );
-	if ( 0 !== result.status ) {
-		throw new Error( `wp ${ args.join( ' ' ) } failed: ${ result.stderr }` );
-	}
-	return { stdout: result.stdout, all: `${ result.stdout }\n${ result.stderr }` };
+	const { stdout, stderr } = wpResult( args );
+	return { stdout, all: `${ stdout }\n${ stderr }` };
 }
 
 test.describe( 'Translations load on init', () => {

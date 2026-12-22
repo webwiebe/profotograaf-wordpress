@@ -16,6 +16,7 @@
 // gallery only when every option it sets is one the PHP renderer serves.
 const { test, expect } = require( '@playwright/test' );
 const { publishPost, shortcode, openEmbed } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 
 const WIDTHS = [ 390, 820, 1440 ];
 const LAYOUTS = [ 'masonry', 'grid' ];
@@ -96,7 +97,7 @@ test.describe( 'server markup and the adopted gallery', () => {
 					// Before the columns exist the tiles wrap in reading order (professionals#2601).
 					expect( before.flexWrap, 'the plugin stylesheet lacks the wrap rule for unplaced masonry tiles' ).toBe( 'wrap' );
 				}
-				await server.context.close();
+				await closeEmbed( server.context );
 
 				const adopted = await openEmbed( browser, urls[ layout ], { width, height: 900 } );
 				const galleryRequests = [];
@@ -124,7 +125,7 @@ test.describe( 'server markup and the adopted gallery', () => {
 					}
 				}
 				expect( adopted.problems ).toEqual( [] );
-				await adopted.context.close();
+				await closeEmbed( adopted.context );
 			} );
 		}
 	}
@@ -141,7 +142,7 @@ test.describe( 'a paged gallery', () => {
 		expect( before, 'the server wrote no shadow root: the plugin sent no gallery markup' ).not.toBeNull();
 		expect( before.tiles ).toHaveLength( PAGE );
 		await expect( server.host.getByRole( 'button', { name: 'Show more' } ) ).toBeVisible();
-		await server.context.close();
+		await closeEmbed( server.context );
 
 		const adopted = await openEmbed( browser, url, { width: 820, height: 900 } );
 		const galleryRequests = [];
@@ -158,6 +159,6 @@ test.describe( 'a paged gallery', () => {
 		await adopted.host.getByRole( 'button', { name: 'Show more' } ).click();
 		await expect.poll( () => adopted.host.locator( '.photos .tile' ).count() ).toBeGreaterThan( PAGE );
 		expect( adopted.problems ).toEqual( [] );
-		await adopted.context.close();
+		await closeEmbed( adopted.context );
 	} );
 } );

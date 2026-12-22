@@ -13,6 +13,7 @@ const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { wp, openEmbed } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 const { login, mock } = require( './helpers' );
 const { loadLazyImages, expectPhotos } = require( './gallery-checks' );
 const { PAGES, FULL_PAGE, HERO_PICK, pageContent } = require( './sample-pages' );
@@ -155,7 +156,7 @@ test.describe( 'full-page gallery on the sample page', () => {
 			}
 			expect( await page.evaluate( () => document.documentElement.scrollWidth ), 'no horizontal page scroll' ).toBeLessThanOrEqual( viewport.width );
 			expect( problems ).toEqual( [] );
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 
@@ -185,7 +186,7 @@ test.describe( 'full-page gallery on the sample page', () => {
 		await expect( viewer ).toHaveCount( 0 );
 		expect( await first.evaluate( ( link ) => link === document.activeElement ), 'focus is back on the photo that opened it' ).toBe( true );
 		expect( await page.evaluate( () => document.body.style.overflow ) ).toBe( '' );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a picked hero photo shows once, in the hero', async ( { browser } ) => {
@@ -197,7 +198,7 @@ test.describe( 'full-page gallery on the sample page', () => {
 		await expect( root.locator( ':scope > section.pf-fp-hero' ).first().locator( 'img' ) ).toHaveAttribute( 'src', new RegExp( `/img/${ picked }/` ) );
 		await expect( root.locator( ':scope > section.pf-fp-text h2' ).first() ).toHaveText( 'The day in pictures' );
 		await expectFullSections( root, 'full-custom' );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'the filmstrip buttons scroll the strip', async ( { browser } ) => {
@@ -215,7 +216,7 @@ test.describe( 'full-page gallery on the sample page', () => {
 		await back.click();
 		await expect.poll( () => track.evaluate( ( el ) => el.scrollLeft ) ).toBe( 0 );
 		await expect( back ).toBeHidden();
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a gallery without photos shows the fallback link', async ( { browser } ) => {
@@ -224,7 +225,7 @@ test.describe( 'full-page gallery on the sample page', () => {
 		await expect( root ).toHaveCount( 1 );
 		await expect( root.locator( 'figure' ) ).toHaveCount( 0 );
 		await expect( root.locator( 'a[href*="/share/g/g-e2e-empty"]' ) ).toBeVisible();
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	for ( const viewport of [ DESKTOP, PHONE ] ) {
@@ -243,7 +244,7 @@ test.describe( 'full-page gallery on the sample page', () => {
 			await expectPhotos( before, 2 );
 			await loadLazyImages( page );
 			await before.screenshot( { path: screenshotPath( `before-gallery-${ viewport.width }` ), type: 'jpeg', quality: 70, animations: 'disabled' } );
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 } );

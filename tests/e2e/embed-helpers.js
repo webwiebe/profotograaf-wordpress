@@ -1,11 +1,9 @@
 // @ts-check
 // Shared by the specs that run the real embed.js (tests/e2e/fixtures/embed.js).
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { expect, test } = require( '@playwright/test' );
 const { MOCK } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
 
 // WordPress points the script and the API at this host, which only the
 // containers resolve. The browser reaches the same mock on the published port.
@@ -50,19 +48,6 @@ const PLUGIN_EMBED_SCRIPT = /\/wp-content\/plugins\/[^/]+\/build\/embed\/embed\.
 
 const HOST = 'div[data-profotograaf-gallery="g-e2e"]';
 const PAGE_URL = 'http://mock-platform:8090/share/g/spring-wedding';
-
-/**
- * Runs wp-cli in the WordPress container started by up.sh.
- *
- * @param {...string} args
- * @return {string}
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 120_000,
-	} ).trim();
-}
 
 /**
  * Creates a published post and returns its URL.

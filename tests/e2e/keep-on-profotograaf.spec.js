@@ -6,25 +6,10 @@
 // The first test proves that nothing changes while the setting is off (its
 // default). The others switch it on through the settings screen and keep a
 // photo, which must create a virtual attachment without downloading the photo.
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 180_000,
-	} ).trim();
-}
 
 /**
  * Runs PHP inside WordPress and returns the JSON it echoes after "JSON:".
@@ -152,7 +137,8 @@ test.describe( 'Keep on Profotograaf', () => {
 		await login( page );
 		await page.goto( '/wp-admin/upload.php?page=profotograaf-import' );
 		await expect( page.locator( '.profotograaf-import__card' ) ).toHaveCount( 4, { timeout: 30_000 } );
-		await expect( page.getByText( /Keep on Profotograaf adds a photo to the Media Library without a download/ ) ).toContainText(
+		// WordPress 7.2 also speaks the notice into its live region, so the text is looked up inside the screen.
+		await expect( page.locator( '#profotograaf-import-root' ).getByText( /Keep on Profotograaf adds a photo to the Media Library without a download/ ) ).toContainText(
 			"copies already held by edge caches and visitors' browsers can keep showing it for up to a year"
 		);
 

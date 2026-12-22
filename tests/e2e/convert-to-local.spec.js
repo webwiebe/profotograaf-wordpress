@@ -11,25 +11,11 @@
 //
 // The mock runs in scenic mode, so the downloads are real 1280 px photos and
 // WordPress generates the usual sizes from them.
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock, MOCK } = require( './helpers' );
+const { connect, leaveDisconnected } = require( './connect' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 180_000,
-	} ).trim();
-}
 
 /**
  * Runs PHP inside WordPress and returns the JSON it echoes after "JSON:".
@@ -125,16 +111,12 @@ const NOT_EDITABLE = 'This photo is kept on Profotograaf, so this site has no fi
 test.describe.configure( { mode: 'serial' } );
 
 test.describe( 'Convert to local', () => {
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		await mock( '/__reset' );
 		await mock( '/__scenic' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 
 		// The mock listens on a port and a private address the safe HTTP functions refuse by default.
@@ -154,8 +136,7 @@ test.describe( 'Convert to local', () => {
 		await login( page );
 		// mode=list is saved per user; later specs expect the grid.
 		await page.goto( '/wp-admin/upload.php?mode=grid' );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 
@@ -352,7 +333,8 @@ test.describe( 'Convert to local', () => {
 					const editor = window.wp.data.select( 'core/block-editor' );
 					window.wp.data.dispatch( 'core/block-editor' ).selectBlock( editor.getBlocks()[ i ].clientId );
 				}, index );
-			const crop = page.locator( '.block-editor-block-toolbar button[aria-label="Crop"]' );
+			// WordPress 7.2 labels the Crop button "Edit image".
+			const crop = page.locator( '.block-editor-block-toolbar button[aria-label="Crop"], .block-editor-block-toolbar button[aria-label="Edit image"]' );
 
 			await select( 1 );
 			await expect( crop ).toBeVisible();

@@ -1,6 +1,6 @@
 # WordPress for the E2E tests and Plugin Check.
 #
-#   WP_VERSION=7.1 PHP_VERSION=8.3 docker compose -f tests/e2e/docker-compose.yml up -d
+#   WP_VERSION=7.2 PHP_VERSION=8.3 docker compose -f tests/e2e/docker-compose.yml up -d
 #
 # The plugin under test is the built copy in dist/profotograaf (bin/build-release.sh),
 # so the tests run against what a release contains.
@@ -33,7 +33,7 @@ services:
       retries: 40
 
   wordpress:
-    image: wordpress:${WP_VERSION:-7.1}-php${PHP_VERSION:-8.3}-apache
+    image: wordpress:${WP_VERSION:-7.2}-php${PHP_VERSION:-8.3}-apache
     depends_on:
       db:
         condition: service_healthy
@@ -54,6 +54,22 @@ services:
     volumes:
       - wordpress:/var/www/html
       - ${PLUGIN_DIR:-../../dist/profotograaf}:/var/www/html/wp-content/plugins/profotograaf:ro
+      - ./fixtures:/fixtures:ro
+    working_dir: /var/www/html
+
+  # One long-running container for the specs' WP-CLI calls (tests/e2e/wp-cli.js execs into it).
+  # A `run --rm cli` per call starts a container each time, about 750 of them in a run (#449).
+  wpcli:
+    image: wordpress:cli-2.12.0-php${PHP_VERSION:-8.3}
+    entrypoint: ["sleep", "infinity"]
+    user: "33:33"
+    depends_on:
+      - wordpress
+    environment: *wordpress-env
+    volumes:
+      - wordpress:/var/www/html
+      - ${PLUGIN_DIR:-../../dist/profotograaf}:/var/www/html/wp-content/plugins/profotograaf:ro
+      - ./fixtures:/fixtures:ro
     working_dir: /var/www/html
 
   mock-platform:

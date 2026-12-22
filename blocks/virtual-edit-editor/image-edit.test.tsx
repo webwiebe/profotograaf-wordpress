@@ -78,6 +78,12 @@ describe( 'cropStyle', () => {
 		);
 	} );
 
+	it( 'targets every label it is given, so WordPress 7.2 hides its "Edit image" button too', () => {
+		expect( cropStyle( 'Crop', 'Edit image' ) ).toBe(
+			`body.${ BODY_CLASS } .block-editor-block-toolbar button[aria-label="Crop"], body.${ BODY_CLASS } .block-editor-block-toolbar button[aria-label="Edit image"] { display: none; }`
+		);
+	} );
+
 	it( 'escapes quotes in a translated label', () => {
 		expect( cropStyle( 'Bij"snijden' ) ).toContain( 'aria-label="Bij\\"snijden"' );
 	} );

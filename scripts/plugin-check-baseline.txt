@@ -1,0 +1,3 @@
+# Plugin Check warnings on the wordpress.org build. One `<file> <code>` per warning.
+# The list only shrinks. Refresh: node scripts/check-plugin-check.mjs --update-baseline < report
+readme.txt readme_parser_warnings_trimmed_section_description

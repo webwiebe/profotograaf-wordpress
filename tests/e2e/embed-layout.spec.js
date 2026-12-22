@@ -5,6 +5,7 @@
 // compare boxes with each other and never against a pixel value.
 const { test, expect } = require( '@playwright/test' );
 const { publishPost, shortcode, openEmbed, expectTiles, measure } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 
 const WIDTHS = [ 390, 820, 1440 ];
 const LAYOUTS = [ 'masonry', 'grid' ];
@@ -46,7 +47,7 @@ test.describe( 'embed.js layout with the real script', () => {
 				expectContained( await measure( host ), 'after Show more' );
 
 				expect( problems ).toEqual( [] );
-				await context.close();
+				await closeEmbed( context );
 			} );
 		}
 
@@ -66,7 +67,7 @@ test.describe( 'embed.js layout with the real script', () => {
 					}, { message: `contained after resizing to ${ width }px` } )
 					.toBe( true );
 			}
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 } );
@@ -87,7 +88,7 @@ test.describe( 'per page and Show more', () => {
 		const box = await measure( host );
 		expect( box.scrollWidth ).toBeLessThanOrEqual( box.innerWidth );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'a gallery that fits on one page has no button', async ( { browser } ) => {
@@ -96,7 +97,7 @@ test.describe( 'per page and Show more', () => {
 
 		await expectTiles( host, TOTAL );
 		await expect( host.getByRole( 'button', { name: 'Show more' } ) ).toBeHidden();
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'moves focus to a new tile after Show more', async ( { browser } ) => {
@@ -110,6 +111,6 @@ test.describe( 'per page and Show more', () => {
 
 		const focusInGallery = await host.evaluate( ( el ) => el.shadowRoot.activeElement !== null );
 		expect( focusInGallery, 'focus fell back to the document body' ).toBe( true );
-		await context.close();
+		await closeEmbed( context );
 	} );
 } );

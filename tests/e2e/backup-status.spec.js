@@ -6,28 +6,12 @@
 // wp-cli, so it needs no pairing. A must-use plugin sets DISABLE_WP_CRON, so no
 // upload runs while the spec looks at the states.
 //
-// E2E_COMPOSE_PROJECT names another compose project when a second stack runs.
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login } = require( './helpers' );
+const { wp } = require( './wp-cli' );
 
-const COMPOSE = path.join( __dirname, 'docker-compose.yml' );
-const PROJECT = process.env.E2E_COMPOSE_PROJECT ? [ '-p', process.env.E2E_COMPOSE_PROJECT ] : [];
 const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 const MU_PLUGIN = "<?php defined( 'DISABLE_WP_CRON' ) || define( 'DISABLE_WP_CRON', true );";
-
-/**
- * Runs wp-cli in the WordPress stack started by up.sh.
- *
- * @param {string[]} args
- */
-function wp( ...args ) {
-	return execFileSync( 'docker', [ 'compose', ...PROJECT, '-f', COMPOSE, 'run', '--rm', '-T', 'cli', 'wp', ...args ], {
-		encoding: 'utf8',
-		timeout: 180_000,
-	} ).trim();
-}
 
 /**
  * Runs PHP inside WordPress and returns what it echoes after "JSON:".

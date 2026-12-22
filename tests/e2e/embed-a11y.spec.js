@@ -7,6 +7,7 @@
 const { test, expect } = require( '@playwright/test' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 const { HOST, publishPost, shortcode, openEmbed, expectTiles } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 
 const TAGS = [ 'wcag2a', 'wcag2aa', 'wcag22aa' ];
 const TOTAL = 19;
@@ -48,7 +49,7 @@ test.describe( 'accessibility with the real script', () => {
 				await host.getByRole( 'button', { name: 'Show more' } ).click();
 				await expectTiles( host, TOTAL );
 				await expectNoViolations( page, 'after Show more' );
-				await context.close();
+				await closeEmbed( context );
 			} );
 
 			test( `${ layout } at ${ width }px has no axe violations with the lightbox open`, async ( { browser } ) => {
@@ -57,7 +58,7 @@ test.describe( 'accessibility with the real script', () => {
 				await host.locator( '.photos .tile' ).first().click();
 				await expect( host.getByRole( 'dialog' ) ).toBeVisible();
 				await expectNoViolations( page, 'lightbox open' );
-				await context.close();
+				await closeEmbed( context );
 			} );
 		}
 
@@ -78,7 +79,7 @@ test.describe( 'accessibility with the real script', () => {
 
 			await page.keyboard.press( 'Enter' );
 			await expectTiles( host, TOTAL );
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 } );

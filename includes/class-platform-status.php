@@ -89,7 +89,7 @@ class Platform_Status {
 		$values = array(
 			'fetched_at'      => $this->now(),
 			'review_prompt'   => $this->review_prompt( $answer['review_prompt'] ?? null ),
-			'error_reporting' => self::error_reporting( $answer['error_reporting'] ?? null ),
+			'error_reporting' => self::error_target( $answer['error_reporting'] ?? null ),
 			'usage_reporting' => self::usage_reporting( $answer['usage_reporting'] ?? null ),
 		);
 		// An answer without a plan block (the platform could not resolve it)
@@ -115,7 +115,7 @@ class Platform_Status {
 			'fetched_at'      => (int) ( $stored['fetched_at'] ?? 0 ),
 			'attempted_at'    => (int) ( $stored['attempted_at'] ?? 0 ),
 			'review_prompt'   => $this->review_prompt( $stored['review_prompt'] ?? null ),
-			'error_reporting' => self::error_reporting( $stored['error_reporting'] ?? null ),
+			'error_reporting' => self::error_target( $stored['error_reporting'] ?? null ),
 			'usage_reporting' => self::usage_reporting( $stored['usage_reporting'] ?? null ),
 			'plan'            => self::plan( $stored['plan'] ?? null ),
 		);
@@ -181,7 +181,7 @@ class Platform_Status {
 	 * @param mixed $block Block from the platform or the option.
 	 * @return array{endpoint:string,project:string,key:string,environment:string}|null
 	 */
-	public static function error_reporting( $block ): ?array {
+	public static function error_target( $block ): ?array {
 		return self::destination( $block );
 	}
 
@@ -250,7 +250,7 @@ class Platform_Status {
 	 */
 	public static function stored_error_reporting(): ?array {
 		$stored = get_option( self::OPTION, array() );
-		return is_array( $stored ) ? self::error_reporting( $stored['error_reporting'] ?? null ) : null;
+		return is_array( $stored ) ? self::error_target( $stored['error_reporting'] ?? null ) : null;
 	}
 
 	/**

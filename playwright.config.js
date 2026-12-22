@@ -6,7 +6,7 @@ const { defineConfig, devices } = require( '@playwright/test' );
 
 // Chromium runs every spec. Firefox, WebKit and a phone profile run only the
 // specs that check how the real embed.js lays a gallery out, and only when
-// E2E_BROWSER_MATRIX is set (the WordPress 7.1 CI job sets it). A plain local
+// E2E_BROWSER_MATRIX is set (the current-WordPress CI job sets it). A plain local
 // run stays on chromium.
 // The mock platform runs on loopback next to WordPress, and recent Chromium
 // blocks a page's images from another loopback origin ("Permission was denied

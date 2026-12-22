@@ -4,6 +4,7 @@
 // Each test asserts the attribute the plugin emitted and the layout it produced.
 const { test, expect } = require( '@playwright/test' );
 const { publishPost, shortcode, block, openEmbed, expectTiles, measure, wp } = require( './embed-helpers' );
+const { closeEmbed } = require( './close-embed' );
 
 const TOTAL = 19;
 const CLOSE = 1;
@@ -45,7 +46,7 @@ test.describe( 'display options with the real script', () => {
 			await expect( host ).toHaveAttribute( 'data-columns', '4' );
 			expect( columnsOf( await measure( host ) ) ).toBe( 4 );
 			expect( problems ).toEqual( [] );
-			await context.close();
+			await closeEmbed( context );
 		} );
 
 		test( `${ layout } gap=0 makes the tiles touch`, async ( { browser } ) => {
@@ -69,7 +70,7 @@ test.describe( 'display options with the real script', () => {
 			const first = byColumn.get( lefts[ 0 ] )[ 0 ];
 			const second = byColumn.get( lefts[ 1 ] )[ 0 ];
 			expect( Math.abs( second.left - ( first.left + first.width ) ) ).toBeLessThanOrEqual( CLOSE );
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 
@@ -78,7 +79,7 @@ test.describe( 'display options with the real script', () => {
 
 		const radius = await host.locator( '.photos .tile' ).first().evaluate( ( tile ) => getComputedStyle( tile ).borderTopLeftRadius );
 		expect( radius ).toBe( '0px' );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	for ( const [ name, width, expected ] of [ [ 'tablet', 820, 3 ], [ 'mobile', 390, 2 ] ] ) {
@@ -89,7 +90,7 @@ test.describe( 'display options with the real script', () => {
 			await expect( host ).toHaveAttribute( 'data-columns-tablet', '3' );
 			await expect( host ).toHaveAttribute( 'data-columns-mobile', '2' );
 			expect( columnsOf( await measure( host ) ) ).toBe( expected );
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 
@@ -98,7 +99,7 @@ test.describe( 'display options with the real script', () => {
 
 		await expect( host ).toHaveAttribute( 'data-columns-tablet', '3' );
 		await expect( host ).toHaveAttribute( 'data-columns-mobile', '2' );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'sort=newest puts the last photo first', async ( { browser } ) => {
@@ -106,7 +107,7 @@ test.describe( 'display options with the real script', () => {
 
 		await expect( host ).toHaveAttribute( 'data-sort', 'newest' );
 		await expect( host.locator( '.photos .tile' ).first() ).toHaveAccessibleName( `Photo ${ TOTAL }` );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'ratio 1:1 crops every grid tile to a square', async ( { browser } ) => {
@@ -117,7 +118,7 @@ test.describe( 'display options with the real script', () => {
 		for ( const tile of tiles ) {
 			expect( Math.abs( tile.width - tile.height ) ).toBeLessThanOrEqual( CLOSE );
 		}
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'masonry ignores a block ratio and keeps each photo shape', async ( { browser } ) => {
@@ -125,7 +126,7 @@ test.describe( 'display options with the real script', () => {
 
 		await expect( host ).not.toHaveAttribute( 'data-ratio', /.*/ );
 		await expectTilesOfDifferentHeights( host );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'masonry ignores the site-wide 1:1 photo shape and draws tiles of different heights', async ( { browser } ) => {
@@ -138,11 +139,11 @@ test.describe( 'display options with the real script', () => {
 			const masonry = await draw( shortcode( { layout: 'masonry' } ), { width: 1440, height: 900 }, browser );
 			await expect( masonry.host ).not.toHaveAttribute( 'data-ratio', /.*/ );
 			await expectTilesOfDifferentHeights( masonry.host );
-			await masonry.context.close();
+			await closeEmbed( masonry.context );
 
 			const grid = await draw( shortcode( { layout: 'grid' } ), { width: 1440, height: 900 }, browser );
 			await expect( grid.host ).toHaveAttribute( 'data-ratio', '1:1' );
-			await grid.context.close();
+			await closeEmbed( grid.context );
 		} finally {
 			setRatio( current );
 		}
@@ -158,21 +159,21 @@ test.describe( 'display options with the real script', () => {
 		for ( const filter of filters ) {
 			expect( filter ).toContain( '#pf-duo' );
 		}
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'lightbox on opens a dialog and off leaves the tile inert', async ( { browser } ) => {
 		const on = await draw( shortcode( { lightbox: 'on' } ), { width: 1440, height: 900 }, browser );
 		await on.host.locator( '.photos .tile' ).first().click();
 		await expect( on.host.getByRole( 'dialog' ) ).toBeVisible();
-		await on.context.close();
+		await closeEmbed( on.context );
 
 		const off = await draw( shortcode( { lightbox: 'off' } ), { width: 1440, height: 900 }, browser );
 		await expect( off.host ).toHaveAttribute( 'data-lightbox', 'off' );
 		await expect( off.host.locator( '.photos .tile.static' ) ).toHaveCount( TOTAL );
 		await off.host.locator( '.photos .tile' ).first().click();
 		await expect( off.host.getByRole( 'dialog' ) ).toHaveCount( 0 );
-		await off.context.close();
+		await closeEmbed( off.context );
 	} );
 } );
 
@@ -185,7 +186,7 @@ test.describe( 'link-to with lightbox off', () => {
 		expect( await first.evaluate( ( tile ) => tile.tagName ) ).not.toBe( 'A' );
 		await first.click();
 		await expect( host.getByRole( 'dialog' ) ).toHaveCount( 0 );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	// The mock payload carries site_url and a per-photo url, as the platform's
@@ -201,7 +202,7 @@ test.describe( 'link-to with lightbox off', () => {
 			await expect( first ).toHaveAttribute( 'href', href );
 			await expect( first ).toHaveAttribute( 'target', '_blank' );
 			await expect( first ).toHaveAttribute( 'rel', /noopener/ );
-			await context.close();
+			await closeEmbed( context );
 		} );
 	}
 
@@ -212,14 +213,14 @@ test.describe( 'link-to with lightbox off', () => {
 		const first = host.locator( '.photos .tile' ).first();
 		expect( await first.evaluate( ( tile ) => tile.tagName ) ).toBe( 'A' );
 		await expect( first ).not.toHaveAttribute( 'target', '_blank' );
-		await context.close();
+		await closeEmbed( context );
 	} );
 
 	test( 'link_to is ignored while the lightbox is on', async ( { browser } ) => {
 		const { context, host } = await draw( shortcode( { lightbox: 'on', link_to: 'page' } ), { width: 1440, height: 900 }, browser );
 
 		expect( await host.locator( '.photos .tile' ).first().evaluate( ( tile ) => tile.tagName ) ).not.toBe( 'A' );
-		await context.close();
+		await closeEmbed( context );
 	} );
 } );
 
@@ -263,8 +264,8 @@ test.describe( 'block markup and shortcode', () => {
 		await expect( fromShortcode.host.getByRole( 'dialog' ) ).toHaveCount( 0 );
 		expect( fromShortcode.problems ).toEqual( [] );
 		expect( fromBlock.problems ).toEqual( [] );
-		await fromShortcode.context.close();
-		await fromBlock.context.close();
+		await closeEmbed( fromShortcode.context );
+		await closeEmbed( fromBlock.context );
 	} );
 } );
 
@@ -287,7 +288,7 @@ test.describe( 'per-photo caption and alt text', () => {
 		expect( captions ).not.toContain( 'Nobody' );
 		await expect( host.locator( 'img[alt="Our own alt"]' ) ).toHaveCount( 1 );
 		expect( problems ).toEqual( [] );
-		await context.close();
+		await closeEmbed( context );
 	} );
 } );
 
@@ -319,7 +320,7 @@ test.describe( 'photos left out', () => {
 		expect( shortcodeNames ).toContain( 'Photo 2' );
 		expect( fromBlock.problems ).toEqual( [] );
 		expect( fromShortcode.problems ).toEqual( [] );
-		await fromBlock.context.close();
-		await fromShortcode.context.close();
+		await closeEmbed( fromBlock.context );
+		await closeEmbed( fromShortcode.context );
 	} );
 } );

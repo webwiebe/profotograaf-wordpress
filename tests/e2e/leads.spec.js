@@ -1,26 +1,7 @@
 // @ts-check
 const { test, expect } = require( '@playwright/test' );
-const { execFileSync } = require( 'node:child_process' );
-const path = require( 'node:path' );
 const { login, mock } = require( './helpers' );
-
-const root = path.resolve( __dirname, '../..' );
-const compose = path.join( root, 'tests/e2e/docker-compose.yml' );
-const fixtures = path.join( root, 'tests/e2e/fixtures' );
-
-/**
- * Runs WP-CLI in the E2E WordPress container.
- *
- * @param {...string} args
- * @return {string} Standard output.
- */
-function wp( ...args ) {
-	return execFileSync(
-		'docker',
-		[ 'compose', '-f', compose, 'run', '--rm', '-T', '-v', `${ fixtures }:/fixtures:ro`, 'cli', 'wp', ...args ],
-		{ encoding: 'utf8', timeout: 180_000 }
-	);
-}
+const { wpRaw: wp } = require( './wp-cli' );
 
 /**
  * Connects the site through the pairing flow against the mock platform.
