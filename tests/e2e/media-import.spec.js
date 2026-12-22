@@ -2,6 +2,7 @@
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
 const { wp } = require( './wp-cli' );
+const { connect } = require( './connect' );
 
 
 /** Switches "Use Profotograaf photos in the editor" on or off. */
@@ -43,15 +44,11 @@ function cleanUp() {
 test.describe.configure( { mode: 'serial' } );
 
 test.describe( 'Media > Import from Profotograaf', () => {
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		await mock( '/__reset' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 
 		// The mock listens on a port and a private address the safe HTTP functions refuse by default.
