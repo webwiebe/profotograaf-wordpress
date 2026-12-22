@@ -53,6 +53,12 @@ overrides:
 # the @wordpress/scripts and block-editor build tooling, which runs only on
 # developer and CI machines with fixed, repo-controlled glob patterns and never
 # ships in the plugin zip. Remove this entry once braces publishes a fix.
+# GHSA-42h4-gpjh-8xhf: domutils removeSubsets() is slow on large untrusted
+# documents. The fix is in domutils 4.1.0 only, a new major that css-select 5
+# (under svgo in @wordpress/scripts) does not accept. That tooling reads repo
+# files at build time and is no production dependency. Remove this entry once
+# svgo resolves a patched release.
 auditConfig:
   ignoreGhsas:
     - GHSA-vfj7-8cjw-p6xm
+    - GHSA-42h4-gpjh-8xhf
