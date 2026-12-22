@@ -27,7 +27,7 @@ phpstan:
 	$(DOCKER_RUN) $(PHP_IMAGE) vendor/bin/phpstan analyse --no-progress --memory-limit=2G
 
 php-cov-image:
-	docker build -q -t $(PHP_COV_IMAGE) -f tests/php.Dockerfile tests
+	docker build --progress=plain -t $(PHP_COV_IMAGE) -f tests/php.Dockerfile tests
 
 coverage-php: php-cov-image
 	$(DOCKER_RUN) $(PHP_COV_IMAGE) php -d pcov.directory=/app/includes vendor/bin/phpunit --coverage-clover coverage/php/clover.xml
