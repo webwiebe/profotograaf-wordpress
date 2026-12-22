@@ -6,6 +6,7 @@ import { drawnLayout, layoutHint, layoutName, platformDefaults } from './layout-
 const PLATFORM_LAYOUTS = [
 	'grid',
 	'masonry',
+	'editorial',
 	'justified',
 	'mosaic',
 	'lighttable',
@@ -30,6 +31,7 @@ describe( 'the layout table', () => {
 
 	it.each( [
 		[ 'masonry', 'masonry' ],
+		[ 'editorial', 'editorial' ],
 		[ 'justified', 'masonry' ],
 		[ 'mosaic', 'masonry' ],
 		[ 'lighttable', 'masonry' ],
@@ -110,7 +112,7 @@ describe( 'platformDefaults', () => {
 	const shape = ( layout: string ) =>
 		displayControls( DISPLAY_DEFAULTS, platformDefaults( site, { layout } ) ).find( ( c ) => c.attribute === 'ratio' );
 
-	it.each( [ 'masonry', 'justified', 'mosaic', 'lighttable' ] )( 'hides the shape control for %s', ( layout ) => {
+	it.each( [ 'masonry', 'justified', 'mosaic', 'lighttable', 'editorial' ] )( 'hides the shape control for %s', ( layout ) => {
 		expect( shape( layout )?.kind ).toBe( 'note' );
 		expect( previewLayout( DISPLAY_DEFAULTS, platformDefaults( site, { layout } ) ).ratio ).toBe( '4 / 3' );
 	} );

@@ -28,7 +28,7 @@ final class Builder_Gallery {
 	/**
 	 * Layouts a builder offers, besides the site default (empty).
 	 */
-	public const LAYOUTS = array( 'auto', 'grid', 'masonry', 'slideshow' );
+	public const LAYOUTS = array( 'auto', 'editorial', 'grid', 'masonry', 'slideshow' );
 
 	/**
 	 * Largest column count, per screen: desktop and tablet, then phone. The same
@@ -63,12 +63,9 @@ final class Builder_Gallery {
 	public static function layout_choices(): array {
 		return Select_Options::sorted(
 			array(
-				''          => __( 'Site default', 'profotograaf' ),
-				'auto'      => __( 'Automatic', 'profotograaf' ),
-				'grid'      => __( 'Grid', 'profotograaf' ),
-				'masonry'   => __( 'Masonry', 'profotograaf' ),
-				'slideshow' => __( 'Slideshow', 'profotograaf' ),
-			)
+				''     => __( 'Site default', 'profotograaf' ),
+				'auto' => __( 'Automatic', 'profotograaf' ),
+			) + Layout_Map::labels()
 		);
 	}
 

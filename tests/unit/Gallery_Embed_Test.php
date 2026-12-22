@@ -173,8 +173,8 @@ class Gallery_Embed_Test extends Gallery_Test_Case {
 		$this->assertSame( 'profotograaf/gallery', $json['name'] );
 		$this->assertSame( Gallery_Embed::BLOCK, $json['name'] );
 		$this->assertSame( 'profotograaf', $json['textdomain'] );
-		$this->assertSame( array( '', \Profotograaf\Option_Resolver::AUTO, 'grid', 'masonry', 'slideshow' ), $json['attributes']['layout']['enum'] );
-		$this->assertSame( array( 'grid', 'masonry', 'slideshow' ), \Profotograaf\Settings::LAYOUTS );
+		$this->assertSame( array( '', \Profotograaf\Option_Resolver::AUTO, 'editorial', 'grid', 'masonry', 'slideshow' ), $json['attributes']['layout']['enum'] );
+		$this->assertSame( array( 'editorial', 'grid', 'masonry', 'slideshow' ), \Profotograaf\Settings::LAYOUTS );
 	}
 
 	public function test_the_editor_script_translations_use_the_standard_api(): void {
