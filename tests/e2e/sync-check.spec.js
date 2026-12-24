@@ -1,6 +1,7 @@
 // @ts-check
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { connect } = require( './connect' );
 const { wp } = require( './wp-cli' );
 
 const MU_FILE = 'e2e-sync-check-no-cron.php';
@@ -17,15 +18,11 @@ function evalPhp( code ) {
 test.describe.configure( { mode: 'serial' } );
 
 test.describe( 'Check now for photo changes', () => {
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		await mock( '/__reset' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 	} );
 

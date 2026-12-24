@@ -1,6 +1,7 @@
 // @ts-check
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { connect, leaveDisconnected } = require( './connect' );
 const { wp } = require( './wp-cli' );
 
 
@@ -111,15 +112,11 @@ function imageIds( page ) {
 }
 
 test.describe( 'Profotograaf category in the block inserter', () => {
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		await mock( '/__reset' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 
 		// Photos imported by an earlier run would be inserted by id and skip the upload.
@@ -139,8 +136,7 @@ test.describe( 'Profotograaf category in the block inserter', () => {
 		setMediaSource( false );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 

@@ -15,6 +15,7 @@ const { test, expect } = require( '@playwright/test' );
 const { wp, openEmbed } = require( './embed-helpers' );
 const { closeEmbed } = require( './close-embed' );
 const { login, mock } = require( './helpers' );
+const { connect, leaveDisconnected } = require( './connect' );
 const { loadLazyImages, expectPhotos } = require( './gallery-checks' );
 const { PAGES, FULL_PAGE, HERO_PICK, pageContent } = require( './sample-pages' );
 
@@ -250,22 +251,17 @@ test.describe( 'full-page gallery on the sample page', () => {
 } );
 
 test.describe( 'full-page gallery in the editor', () => {
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 	} );
 
 	test.afterAll( async ( { browser } ) => {
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 

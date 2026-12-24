@@ -12,6 +12,7 @@
 // network access to wordpress.org the spec is skipped.
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { connect, leaveDisconnected } = require( './connect' );
 const { wp } = require( './wp-cli' );
 
 const RT = 'regenerate-thumbnails';
@@ -110,7 +111,7 @@ test.describe( 'Regenerate Thumbnails next to photos kept on Profotograaf', () =
 	let local = 0;
 	let installed = false;
 
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		installed = installPlugin();
 		if ( ! installed ) {
 			return;
@@ -119,11 +120,7 @@ test.describe( 'Regenerate Thumbnails next to photos kept on Profotograaf', () =
 		await mock( '/__scenic' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 
 		// The mock listens on a port and a private address the safe HTTP functions refuse by default.
@@ -150,8 +147,7 @@ test.describe( 'Regenerate Thumbnails next to photos kept on Profotograaf', () =
 		await login( page );
 		// mode=list is saved per user; later specs expect the grid.
 		await page.goto( '/wp-admin/upload.php?mode=grid' );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 

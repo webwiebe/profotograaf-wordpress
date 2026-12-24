@@ -13,6 +13,9 @@ function resetPairing() {
 }
 
 test.describe( 'Settings > Profotograaf', () => {
+	// An earlier spec may have left the site connected or a pairing pending.
+	test.beforeAll( resetPairing );
+
 	test.beforeEach( async ( { page } ) => {
 		await mock( '/__reset' );
 		await login( page );
