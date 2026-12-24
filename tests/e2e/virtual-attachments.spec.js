@@ -11,6 +11,7 @@
 //   WP_VERSION=6.9 tests/e2e/up.sh && pnpm exec playwright test virtual-attachments
 const { test, expect } = require( '@playwright/test' );
 const { login, MOCK } = require( './helpers' );
+const { connect, leaveDisconnected } = require( './connect' );
 const { wp } = require( './wp-cli' );
 
 const WP_PORT = process.env.WP_PORT || 8080;
@@ -188,16 +189,12 @@ test.describe( 'Virtual attachments prototype', () => {
 	let postId = 0;
 	let wpVersion = '';
 
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		wpVersion = VERSION();
 		await mock( '/__reset' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 
 		wp( 'eval', `wp_mkdir_p( WPMU_PLUGIN_DIR ); file_put_contents( WPMU_PLUGIN_DIR . '/e2e-virtual.php', base64_decode( '${ Buffer.from( MU_PLUGIN ).toString( 'base64' ) }' ) );` );
@@ -216,8 +213,7 @@ test.describe( 'Virtual attachments prototype', () => {
 		wp( 'eval', "@unlink( WPMU_PLUGIN_DIR . '/e2e-virtual.php' ); delete_option( 'pf_e2e_virtual' ); delete_option( 'pf_e2e_offload' ); delete_option( 'pf_e2e_unguarded' );" );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 

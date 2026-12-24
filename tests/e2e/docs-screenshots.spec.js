@@ -11,6 +11,7 @@ const fs = require( 'node:fs' );
 const path = require( 'node:path' );
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
+const { connect } = require( './connect' );
 const { wp } = require( './wp-cli' );
 
 const OUTPUT = process.env.DOCS_SHOTS_DIR || path.join( __dirname, '..', '..', 'test-results', 'docs-shots' );
@@ -122,11 +123,7 @@ test.describe( 'docs screenshots of the WordPress admin', () => {
 		language( '' );
 		await mock( '/__reset' );
 		await login( page );
-		await page.goto( SETTINGS );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, test.info() );
 
 		plan( { slug: 'free', name: 'Free', badge: true } );
 		wp( 'eval', "delete_option( 'profotograaf_link_consent' );" );

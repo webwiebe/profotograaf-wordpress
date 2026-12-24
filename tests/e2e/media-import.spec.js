@@ -2,7 +2,7 @@
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
 const { wp } = require( './wp-cli' );
-const { connect } = require( './connect' );
+const { connect, leaveDisconnected } = require( './connect' );
 
 
 /** Switches "Use Profotograaf photos in the editor" on or off. */
@@ -64,8 +64,7 @@ test.describe( 'Media > Import from Profotograaf', () => {
 		cleanUp();
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 

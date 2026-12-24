@@ -2,6 +2,7 @@
 const { test, expect } = require( '@playwright/test' );
 const AxeBuilder = require( '@axe-core/playwright' ).default;
 const { login, mock } = require( './helpers' );
+const { connect, leaveDisconnected } = require( './connect' );
 const { PLUGIN_EMBED_SCRIPT, withoutDeclarativeShadowDom } = require( './embed-helpers' );
 const { wp } = require( './wp-cli' );
 
@@ -27,15 +28,11 @@ function publishPost( title, content ) {
 }
 
 test.describe( 'Gallery block, shortcode and oEmbed', () => {
-	test.beforeAll( async ( { browser } ) => {
+	test.beforeAll( async ( { browser }, testInfo ) => {
 		await mock( '/__reset' );
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-		await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-		await mock( '/__approve' );
-		await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
+		await connect( page, testInfo );
 		await page.close();
 
 		// Let WordPress fetch oEmbed results and the script version from the mock,
@@ -49,8 +46,7 @@ test.describe( 'Gallery block, shortcode and oEmbed', () => {
 	test.afterAll( async ( { browser } ) => {
 		const page = await browser.newPage();
 		await login( page );
-		await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-		await page.getByRole( 'button', { name: 'Disconnect' } ).click();
+		await leaveDisconnected( page );
 		await page.close();
 	} );
 

@@ -2,22 +2,7 @@
 const { test, expect } = require( '@playwright/test' );
 const { login, mock } = require( './helpers' );
 const { wpRaw: wp } = require( './wp-cli' );
-
-/**
- * Connects the site through the pairing flow against the mock platform.
- *
- * @param {import('@playwright/test').Page} page
- */
-async function connect( page ) {
-	await page.goto( '/wp-admin/options-general.php?page=profotograaf' );
-	if ( await page.getByRole( 'button', { name: 'Disconnect' } ).isVisible() ) {
-		return;
-	}
-	await page.getByRole( 'button', { name: 'Connect to Profotograaf' } ).click();
-	await expect( page.locator( '.profotograaf-code' ) ).toBeVisible();
-	await mock( '/__approve' );
-	await expect( page.getByText( 'Connected to Profotograaf.' ) ).toBeVisible( { timeout: 20_000 } );
-}
+const { connect } = require( './connect' );
 
 /**
  * Fills and sends the Contact Form 7 form.
@@ -50,6 +35,14 @@ test.describe.serial( 'Lead bridge: Contact Form 7', () => {
 		fixture = JSON.parse( out.slice( out.indexOf( '{' ) ) );
 	} );
 
+	test.beforeAll( async ( { browser }, testInfo ) => {
+		await mock( '/__reset' );
+		const page = await browser.newPage();
+		await login( page );
+		await connect( page, testInfo );
+		await page.close();
+	} );
+
 	test.afterAll( async () => {
 		wp( 'option', 'delete', 'profotograaf_connection' );
 		wp( 'option', 'delete', 'profotograaf_pairing' );
@@ -63,7 +56,6 @@ test.describe.serial( 'Lead bridge: Contact Form 7', () => {
 
 	test( 'a form that is off sends nothing', async ( { page } ) => {
 		await login( page );
-		await connect( page );
 
 		// A form with no saved choice sends by default (#336), so switch it off.
 		await page.goto( '/wp-admin/options-general.php?page=profotograaf-leads' );
@@ -82,7 +74,6 @@ test.describe.serial( 'Lead bridge: Contact Form 7', () => {
 
 	test( 'a switched on form posts the lead to the platform after the submission', async ( { page } ) => {
 		await login( page );
-		await connect( page );
 
 		await page.goto( '/wp-admin/options-general.php?page=profotograaf-leads' );
 		const form = page.getByRole( 'group', { name: /Wedding inquiry/ } );
