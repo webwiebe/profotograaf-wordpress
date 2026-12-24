@@ -58,7 +58,12 @@ overrides:
 # (under svgo in @wordpress/scripts) does not accept. That tooling reads repo
 # files at build time and is no production dependency. Remove this entry once
 # svgo resolves a patched release.
+# GHSA-67qx-9g9r-35qr: domutils getFeed() multiplies media objects in nested
+# feed items. Same situation as above: fixed in 4.1.0 only, under css-select 5 in
+# build tooling that reads repo files. Remove this entry together with the one
+# above.
 auditConfig:
   ignoreGhsas:
     - GHSA-vfj7-8cjw-p6xm
     - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
